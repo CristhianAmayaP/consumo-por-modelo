@@ -94,13 +94,27 @@ export function revisar(nuevo, anterior) {
   }
 }
 
+// El sitio de Osinergmin a veces corta la descarga: se intenta tres veces antes de avisar.
+async function bajar(url) {
+  for (let intento = 1; ; intento++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(120000) })
+      if (response.status === 404) return null
+      if (!response.ok) throw new Error(`Osinergmin respondió ${response.status}`)
+      return Buffer.from(await response.arrayBuffer())
+    } catch (error) {
+      if (intento === 3) throw error
+      await new Promise((resolve) => { setTimeout(resolve, 15000 * intento) })
+    }
+  }
+}
+
 async function descargar() {
   const year = Number(new Intl.DateTimeFormat('en', { timeZone: 'America/Lima', year: 'numeric' }).format(new Date()))
   // La carpeta lleva el año; los primeros días de enero puede que solo exista la anterior.
   for (const url of [archivo(year), archivo(year - 1)]) {
-    const response = await fetch(url, { signal: AbortSignal.timeout(120000) })
-    if (response.ok) return Buffer.from(await response.arrayBuffer())
-    if (response.status !== 404) throw new Error(`Osinergmin respondió ${response.status}`)
+    const excel = await bajar(url)
+    if (excel) return excel
   }
   throw new Error('No está el Excel de precios de Osinergmin; quizá cambió de dirección')
 }

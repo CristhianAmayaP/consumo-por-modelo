@@ -2,8 +2,9 @@
 name: Precio del combustible
 on:
   schedule:
-    # 8:40 a. m. y 2:40 p. m. en Perú; la segunda es por si la primera falla.
-    - cron: '40 13,19 * * *'
+    # 7:23 a. m., 10:23 a. m., 1:23 p. m. y 4:23 p. m. en Perú. GitHub puede atrasar o saltarse una corrida, sobre todo
+    # a la hora en punto; si los precios no cambiaron, las demás no hacen nada.
+    - cron: '23 12,15,18,21 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,15 +13,16 @@ concurrency: precios
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0. Fijada para que nadie pueda cambiarla.
       - run: node .github/actualizar-precios.mjs precios.json
+      - run: node .github/actualizar-paginas.mjs precios.json
       - name: Guardar y publicar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add precios.json
+          git add precios.json '*.html'
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -28,4 +30,12 @@ jobs:
           git pull --rebase
           git push
           # Lo que sube este flujo no vuelve a publicar la página por sí solo.
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          publicar() { gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"; }
+          publicar || { sleep 30; publicar; }
+      # Si la página no abre, esta corrida falla y GitHub avisa por correo.
+      - name: Revisar que la página responda
+        if: always()
+        run: |
+          for file in '' app.js datos.json precios.json; do
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --max-time 30 --output /dev/null "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/$file"
+          done

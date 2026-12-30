@@ -19,10 +19,10 @@
   <link rel="canonical" href="https://cristhianamayap.github.io/consumo-por-modelo/">
   <link rel="icon" href="marca/icono.svg" type="image/svg+xml">
   <link rel="preload" href="marca/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="datos.json?v=f1b41d0c2d" as="fetch" crossorigin>
+  <link rel="preload" href="datos.json?v=6d560e5ad7" as="fetch" crossorigin>
   <!-- Un enlace compartido abre un resultado: así no asoma antes el inicio. Si cambia una letra, cambia su hash en la CSP. -->
   <script>if(/[?&](autos|pagina)=/.test(location.search))document.documentElement.className='con-consulta'</script>
-  <link rel="stylesheet" href="estilos.css?v=f1b41d0c2d">
+  <link rel="stylesheet" href="estilos.css?v=6d560e5ad7">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -56,7 +56,7 @@
         <p class="logo"><img src="marca/consumo.svg" alt="Consumo por modelo" width="252" height="110"></p>
         <h1 class="lema"><span>Consumo de combustible por modelo en Perú</span> Conoce cuánto gastarías en combustible antes de comprar tu auto</h1>
         <div id="buscador-inicio"></div>
-        <p class="nota">203 modelos nuevos de 34 marcas en Perú. Gratis y sin registro.</p>
+        <p class="nota">274 modelos nuevos de 42 marcas en Perú. Gratis y sin registro.</p>
         <ul class="confianza">
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3Z"/></svg><span id="confianza-precio">Precio del galón al día, según Osinergmin</span></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></svg><span>Basado en mediciones oficiales de Inmetro, Brasil</span></li>
@@ -80,6 +80,7 @@
         </div>
         <p id="resumen" role="status"><strong></strong><span></span></p>
         <div id="condiciones"><p></p><button type="button" id="cambiar" aria-controls="ajustes">Ajustar</button></div>
+        <p id="enchufable" class="nota" hidden></p>
       </div>
       <div id="cuerpo">
         <div id="autos"></div>
@@ -160,6 +161,6 @@
     </div>
   </footer>
   <p id="hecho" role="status"></p>
-  <script type="module" src="app.js?v=f1b41d0c2d"></script>
+  <script type="module" src="app.js?v=6d560e5ad7"></script>
 </body>
 </html>

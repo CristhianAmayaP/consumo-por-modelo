@@ -148,6 +148,8 @@ dd { margin: 0; font-weight: 600; }
 .campo button { padding: 8px 14px; }
 .campo input, select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--borde); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
 .campo input { max-width: 200px; }
+.precio { max-width: 240px; }
+.precio button { background: none; justify-self: start; min-height: 0; padding: 4px 0; font-size: 15px; }
 #comparar { margin-top: 48px; }
 #comparar .buscador { max-width: 760px; margin-top: 16px; }
 #sugeridos { margin-top: 32px; }

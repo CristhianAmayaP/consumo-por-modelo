@@ -56,12 +56,19 @@ const POR_PESO = 0.35
 
 const round = (value, step) => Math.round(value / step) * step
 
+/** El precio por galón que escribió la persona ("20.50" o "20,50"), o nada si no es un precio posible. */
+export function precioPropio(text) {
+  const price = Number(String(text ?? '').trim().replace(',', '.'))
+  return price >= 5 && price <= 60 ? Math.round(price * 100) / 100 : null
+}
+
 /** Gasto mensual y anual de cada auto para un recorrido y unos precios por galón. */
 export function fuelCosts(cars, params, { precios, margen: margin }) {
   const km = clamp(params.km, 50, 20000, 1000)
   const cityShare = clamp(params.city, 0, 100, 50) / 100
-  // Cada auto ya dice qué combustible usa; el precio del galón sale de los datos.
-  const prices = { gasolina: precios.gasolina.reference, diesel: precios.diesel.reference }
+  // Cada auto ya dice qué combustible usa. El precio del galón es el promedio de los datos, salvo que la persona ponga el suyo.
+  const suyos = { gasolina: precioPropio(params.gasolina), diesel: precioPropio(params.diesel) }
+  const prices = { gasolina: suyos.gasolina ?? precios.gasolina.reference, diesel: suyos.diesel ?? precios.diesel.reference }
   const aire = params.aire === '1' || params.aire === true
   const personas = Math.round(clamp(params.personas, 1, 7, PERSONAS))
   const carga = Math.round(clamp(params.carga, 0, 500, 0))
@@ -83,8 +90,8 @@ export function fuelCosts(cars, params, { precios, margen: margin }) {
       // Lo que suman (o restan) al mes el aire, las personas y la carga.
       extra: Math.round(((liters - base) / LITERS_PER_GALLON) * prices[car.combustible]),
       month: round(cost, 10),
-      // Lo mismo con gasolina premium, para quien la usa.
-      premium: car.combustible === 'gasolina' && precios.premium ? round((cost * precios.premium.reference) / prices.gasolina, 10) : null,
+      // Lo mismo con gasolina premium, para quien la usa. Con un precio propio ya no hace falta.
+      premium: !suyos.gasolina && car.combustible === 'gasolina' && precios.premium ? round((cost * precios.premium.reference) / prices.gasolina, 10) : null,
       monthLow: round(cost * (1 - margin), 10),
       monthHigh: round(cost * (1 + margin), 10),
       year: round(cost * 12, 100),
@@ -93,7 +100,7 @@ export function fuelCosts(cars, params, { precios, margen: margin }) {
       tank: gallons ? { gallons, cost: Math.round(gallons * prices[car.combustible]), km: round((gallons * LITERS_PER_GALLON * km) / liters, 10) } : null,
     }
   })
-  return { km, city: Math.round(cityShare * 100), aire, personas, carga, prices, reference: precios, margin: Math.round(margin * 100), cars: results, summary: summarize(results, margin) }
+  return { km, city: Math.round(cityShare * 100), aire, personas, carga, prices, propios: { gasolina: Boolean(suyos.gasolina), diesel: Boolean(suyos.diesel) }, reference: precios, margin: Math.round(margin * 100), cars: results, summary: summarize(results, margin) }
 }
 
 const gastaMenos = (uno, otro, margin) => otro.year * (1 - margin) > uno.year
@@ -118,9 +125,12 @@ export function condiciones({ km, city, aire, personas, carga }) {
   return `${km.toLocaleString('en-US')} km al mes, ${ruta}, ${aire ? 'con' : 'sin'} aire acondicionado, ${personas === 1 ? '1 persona' : `${personas} personas`} y ${carga ? `${carga} kg de carga` : 'sin carga'}`
 }
 
-/** El precio del galón de los combustibles que usan los autos elegidos. */
-export function precioUsado({ cars, prices }) {
-  const usados = [...new Set(cars.map(({ fuel }) => fuel))].map((fuel) => `${fuel === 'diesel' ? 'diésel' : 'gasolina regular'} a S/\u00a0${prices[fuel].toFixed(2)}`)
+/** El precio del galón de los combustibles que usan los autos elegidos, y si lo puso la persona. */
+export function precioUsado({ cars, prices, propios }) {
+  const usados = [...new Set(cars.map(({ fuel }) => fuel))].map((fuel) => {
+    const nombre = fuel === 'diesel' ? 'diésel' : propios.gasolina ? 'gasolina' : 'gasolina regular'
+    return `${nombre} a S/\u00a0${prices[fuel].toFixed(2)}${propios[fuel] ? ' (precio ingresado)' : ''}`
+  })
   return `Precio por galón: ${usados.join(' y ')}`
 }
 

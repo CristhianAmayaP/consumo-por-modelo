@@ -1,12 +1,12 @@
 // Busca, elige y muestra; el cálculo está en motor.js.
 // Los autos y el recorrido van en la dirección, para compartir el resultado y para que funcione "Atrás".
-import { base, crearMotor, efecto } from './motor.js?v=cb16ae75a3'
-import { crearPdf, peso, rango, tanque } from './pdf.js?v=cb16ae75a3'
+import { base, crearMotor, efecto, precioPropio } from './motor.js?v=d759f7b697'
+import { crearPdf, peso, rango, tanque } from './pdf.js?v=d759f7b697'
 
 const $ = (id) => document.getElementById(id)
 const soles = (value) => `S/\u00a0${value.toLocaleString('en-US')}`
 const MAX = 4
-const INICIAL = { km: '1000', city: '50', aire: '0', personas: '2', carga: '0' }
+const INICIAL = { km: '1000', city: '50', aire: '0', personas: '2', carga: '0', gasolina: '', diesel: '' }
 const PAGINAS = ['como-funciona', 'datos', 'calculo', 'marcas']
 const TITULO = document.title
 const estado = { autos: [], pagina: '', ...INICIAL }
@@ -45,7 +45,7 @@ const leer = async (url, options) => {
 const preciosDeHoy = leer('precios.json', { cache: 'no-cache' })
   .then((precios) => (['gasolina', 'diesel'].every((fuel) => precios[fuel]?.reference > 1 && precios[fuel].reference < 100) ? precios : null))
   .catch(() => null)
-const motor = Promise.all([leer('datos.json?v=cb16ae75a3'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
+const motor = Promise.all([leer('datos.json?v=d759f7b697'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
 const recorrido = () => Object.fromEntries(Object.keys(INICIAL).map((key) => [key, estado[key]]))
 function fallo(text) {
   $('error').textContent = text ?? ''
@@ -320,6 +320,23 @@ function pintarPrecios({ reference: ref, margin }) {
   $('precios').textContent = `Usamos el precio promedio de los grifos ${ref.place === 'Perú' ? 'del Perú' : `de ${ref.place}`} al ${date}, que se actualiza cada día: gasolina regular a ${detalle(ref.gasolina)} ${ref.premium ? `, premium a ${detalle(ref.premium)}` : ''} y diésel a ${detalle(ref.diesel)}. Fuente: ${ref.source}.`
 }
 
+/** El precio de cada combustible que usan los autos: el promedio, o el que puso la persona. */
+function pintarCampos({ cars, prices, propios, reference }) {
+  for (const campo of document.querySelectorAll('[data-precio]')) {
+    const fuel = campo.dataset.precio
+    const [input, nota, volver] = ['input', 'small', 'button'].map((tag) => campo.querySelector(tag))
+    const promedio = reference[fuel].reference.toFixed(2)
+    campo.hidden = !cars.some((car) => car.fuel === fuel)
+    // Mientras la persona escribe, no se le cambia el texto.
+    if (document.activeElement !== input) input.value = prices[fuel].toFixed(2)
+    const raro = document.activeElement === input && input.value.trim() && !precioPropio(input.value)
+    nota.textContent = raro ? 'Ingresa un precio entre 5 y 60 soles.'
+      : propios[fuel] ? 'Precio ingresado por ti.' : `Promedio de ${fuel === 'diesel' ? 'diésel' : 'regular'} en ${reference.place}, según Facilito. Cámbialo por el que pagas.`
+    volver.textContent = `Usar el promedio: S/\u00a0${promedio}`
+    volver.hidden = !propios[fuel]
+  }
+}
+
 let ultimo
 function pintar(result) {
   const { cars, suggestions } = result
@@ -347,6 +364,7 @@ function pintar(result) {
     $('sugeridos').querySelector('ul').replaceChildren(...suggestions.cars.map((car) => tarjeta({ ...car, top: 'Agregar', detail: car.engine })))
     $('sugeridos').querySelector(':scope > small').textContent = `Segmento ${suggestions.segment}. Primero los más parecidos y más vendidos en Perú, según la AAP.`
   }
+  pintarCampos(result)
   $('condiciones').firstChild.textContent = `${base(result)} `
   const text = ['*Gasto estimado en combustible*', ...cars.map((car) => `• ${car.name} ${car.engine}: ${soles(car.month)} al mes${car.tank ? `, tanque lleno ${soles(car.tank.cost)}` : ''}`), '', base(result), ''].join('\n')
   $('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${text}\nVer el detalle: ${location.href}`)}`
@@ -464,6 +482,22 @@ $('cambiar').addEventListener('click', () => { $('ajustes').scrollIntoView({ beh
 let pausa
 const ajustar = () => { history.replaceState(null, '', direccion()); mostrar() }
 $('km').addEventListener('input', () => { estado.km = $('km').value; clearTimeout(pausa); pausa = setTimeout(ajustar, 250) })
+for (const campo of document.querySelectorAll('[data-precio]')) {
+  const fuel = campo.dataset.precio
+  const input = campo.querySelector('input')
+  const poner = (text) => {
+    const precio = precioPropio(text)
+    const promedio = ultimo.reference[fuel].reference
+    estado[fuel] = precio && precio !== Math.round(promedio * 100) / 100 ? precio.toFixed(2) : ''
+    ajustar()
+  }
+  input.addEventListener('focus', () => input.select())
+  input.addEventListener('input', () => { clearTimeout(pausa); pausa = setTimeout(() => poner(input.value), 350) })
+  // Al salir se guarda lo escrito; si no es un precio, vuelve el que estaba en uso.
+  input.addEventListener('change', () => { clearTimeout(pausa); poner(input.value) })
+  input.addEventListener('blur', () => { if (ultimo) pintarCampos(ultimo) })
+  campo.querySelector('button').addEventListener('click', () => { input.value = ultimo.reference[fuel].reference.toFixed(2); poner(''); input.focus() })
+}
 for (const group of document.querySelectorAll('[data-campo]')) group.addEventListener('click', ({ target }) => {
   if (target.tagName !== 'BUTTON') return
   estado[group.dataset.campo] = target.value

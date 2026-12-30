@@ -1,4 +1,4 @@
-import { base, efecto } from './motor.js?v=cb16ae75a3'
+import { base, efecto } from './motor.js?v=d759f7b697'
 
 // Arma el PDF del resultado en el navegador; nada sale de la computadora de la persona.
 // jsPDF (licencia MIT) pesa unos 400 KB, así que se carga recién al pedir el PDF.
@@ -90,7 +90,9 @@ export async function crearPdf(result, link) {
   raya(y)
 
   const fecha = new Date(`${reference.date}T12:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })
-  const pie = `Valores referenciales. El tráfico, la altura y la forma de manejar cambian el resultado. Precio promedio de los grifos ${reference.place === 'Perú' ? 'del Perú' : `de ${reference.place}`} al ${fecha}. Fuente: ${reference.source}.`
+  // La fuente solo se cita si algún precio es el promedio, no el que puso la persona.
+  const promedio = cars.some((car) => !result.propios[car.fuel])
+  const pie = `Valores referenciales. El tráfico, la altura y la forma de manejar cambian el resultado.${promedio ? ` Precio promedio de los grifos ${reference.place === 'Perú' ? 'del Perú' : `de ${reference.place}`} al ${fecha}. Fuente: ${reference.source}.` : ''}`
   const abajo = Math.max(268, y + 6)
   parrafo(pie, IZQ, abajo, ANCHO, { size: 9, color: SUAVE })
   pdf.setFont('helvetica', 'bold').setFontSize(10).setTextColor('#1d4f91').textWithLink('Ver y ajustar este cálculo en la página', IZQ, abajo + 13, { url: link })

@@ -1,7 +1,7 @@
 // Busca, elige y muestra; el cálculo está en motor.js.
 // Los autos y el recorrido van en la dirección, para compartir el resultado y para que funcione "Atrás".
-import { base, crearMotor, efecto, precioPropio, resumenCorto } from './motor.js?v=3a7f66f7d9'
-import { crearPdf, peso, rango, tanque } from './pdf.js?v=3a7f66f7d9'
+import { base, crearMotor, efecto, precioPropio, resumenCorto } from './motor.js?v=97b0d04e47'
+import { crearPdf, peso, rango, tanque } from './pdf.js?v=97b0d04e47'
 
 const $ = (id) => document.getElementById(id)
 const soles = (value) => `S/\u00a0${value.toLocaleString('en-US')}`
@@ -45,7 +45,7 @@ const leer = async (url, options) => {
 const preciosDeHoy = leer('precios.json', { cache: 'no-cache' })
   .then((precios) => (['gasolina', 'diesel'].every((fuel) => precios[fuel]?.reference > 1 && precios[fuel].reference < 100) ? precios : null))
   .catch(() => null)
-const motor = Promise.all([leer('datos.json?v=3a7f66f7d9'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
+const motor = Promise.all([leer('datos.json?v=97b0d04e47'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
 const recorrido = () => Object.fromEntries(Object.keys(INICIAL).map((key) => [key, estado[key]]))
 function fallo(text) {
   $('error').textContent = text ?? ''
@@ -557,13 +557,6 @@ $('pdf').addEventListener('click', async () => {
   avisar('Preparando el PDF.')
   try { await crearPdf(ultimo, enlace()); avisar('PDF listo. Búscalo en tus descargas.') } catch { avisar('No pudimos crear el PDF. Inténtalo otra vez.') }
   $('pdf').disabled = false
-})
-// Abre el menú de compartir del equipo; si no tiene, copia el enlace.
-$('compartir').addEventListener('click', async () => {
-  if (navigator.share) {
-    try { return await navigator.share({ title: document.title, url: enlace() }) } catch (error) { if (error.name === 'AbortError') return }
-  }
-  try { await navigator.clipboard.writeText(enlace()); avisar('Enlace copiado.') } catch { avisar('No pudimos copiarlo. Copia la dirección del navegador.') }
 })
 addEventListener('popstate', () => { clearTimeout(guardar); leerDireccion(); mostrar() })
 

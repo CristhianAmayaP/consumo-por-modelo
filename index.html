@@ -2,13 +2,23 @@
 <html lang="es-PE">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
   <title>Consumo por modelo: cuánto gastarías en combustible</title>
   <meta name="description" content="Busca un auto nuevo vendido en Perú y mira cuánto gastarías en combustible al mes y al año.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Consumo por modelo">
+  <meta property="og:title" content="¿Cuánto gastarías en combustible?">
+  <meta property="og:description" content="Gasto mensual estimado de autos nuevos en Perú, con el precio del galón al día. Gratis y sin registro.">
+  <meta property="og:url" content="https://cristhianamayap.github.io/consumo-por-modelo/">
+  <meta property="og:image" content="https://cristhianamayap.github.io/consumo-por-modelo/marca/compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="es_PE">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="marca/icono.svg" type="image/svg+xml">
   <link rel="preload" href="marca/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="estilos.css?v=d759f7b697">
+  <link rel="stylesheet" href="estilos.css?v=2c85e3375a">
 </head>
 <body>
   <header id="barra">
@@ -30,17 +40,22 @@
     <section id="inicio" hidden>
       <div class="pagina portada">
         <h1><img src="marca/consumo.svg" alt="Consumo por modelo" width="252" height="110"></h1>
-        <p class="lema">Busca un auto y mira cuánto gastarías en combustible</p>
+        <p class="lema">Conoce cuánto gastarías en combustible antes de comprar tu auto</p>
         <div id="buscador-inicio"></div>
-        <p class="nota">Estimado para <span id="nota-autos">autos nuevos en Perú</span>. Gratis y sin registro.</p>
+        <p class="nota"><span id="nota-autos">Autos nuevos en Perú</span>. Gratis y sin registro.</p>
+        <ul class="confianza">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3Z"/></svg><span id="confianza-precio">Precio del galón al día, según Osinergmin</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></svg><span>Basado en mediciones oficiales de Inmetro, Brasil</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3ZM9 12l2 2 4-4"/></svg><span>No vendemos autos ni combustible</span></li>
+        </ul>
       </div>
       <div class="pagina">
-        <h2>Compara y mira cuál gasta menos</h2>
-        <p class="sub">Ejemplos entre rivales y entre motores del mismo modelo, con el mismo recorrido. Cambian cada vez que entras.</p>
-        <ul id="comparaciones"></ul>
-        <h2>Cuánto gastan los más vendidos</h2>
-        <p class="sub">Al mes, con 1,000 km en recorrido mixto, sin aire acondicionado y con 2 personas. El más vendido de cada segmento entre los modelos de esta página, según la AAP.</p>
+        <h2>Gasto mensual de los más vendidos</h2>
+        <p class="sub">El líder de cada segmento, según la AAP. Con 1,000 km al mes, recorrido mixto, sin aire y con 2 personas.</p>
         <ul id="vendidos" class="tarjetas"></ul>
+        <h2>Compara antes de elegir</h2>
+        <p class="sub">Ejemplos entre rivales y entre motores del mismo modelo, con esas mismas condiciones.</p>
+        <ul id="comparaciones"></ul>
       </div>
     </section>
 
@@ -48,17 +63,23 @@
       <div class="cabeza">
         <div>
           <h1 id="titulo" tabindex="-1"></h1>
-          <p id="resumen" role="status"></p>
-          <p id="condiciones"> <button type="button" id="cambiar" class="enlace">Cambiar</button></p>
+          <button type="button" id="nueva" class="enlace">Nueva consulta</button>
         </div>
+        <p id="resumen" role="status"><strong></strong><span></span></p>
+        <div id="condiciones"><p></p><button type="button" id="cambiar" aria-controls="ajustes">Ajustar</button></div>
       </div>
       <div id="cuerpo">
-        <ul id="autos"></ul>
+        <div id="autos"></div>
         <section id="ajustes" aria-labelledby="ajustes-titulo">
-          <h2 id="ajustes-titulo">Ajústalo a tu recorrido</h2>
+          <div class="ajustes-cabeza">
+            <h2 id="ajustes-titulo" tabindex="-1">Ajústalo a tu recorrido</h2>
+            <button type="button" id="listo">Listo</button>
+            <ul id="vivo"></ul>
+          </div>
           <div class="campo">
             <label for="km">Kilómetros al mes</label>
             <input id="km" type="number" inputmode="numeric" min="50" max="20000" step="50" value="1000">
+            <input id="km-rango" type="range" min="100" max="4000" step="100" value="1000" aria-label="Kilómetros al mes">
             <div class="opciones" data-campo="km" role="group" aria-label="Recorridos frecuentes">
               <button type="button" value="500">500</button><button type="button" value="1000">1,000</button><button type="button" value="1500">1,500</button><button type="button" value="2000">2,000</button>
             </div>
@@ -102,16 +123,15 @@
         </section>
       </div>
       <section id="comparar" aria-labelledby="comparar-titulo">
-        <h2 id="comparar-titulo">Compáralo con otro auto</h2>
-        <div id="buscador-comparar"></div>
+        <h2 id="comparar-titulo">Compara con otro auto</h2>
         <div id="sugeridos" hidden><h3 id="sugeridos-titulo"></h3><ul class="tarjetas"></ul><small></small></div>
+        <div id="buscador-comparar"></div>
       </section>
       <p id="lleno" hidden>Ya comparas cuatro autos. Para agregar otro, quita uno.</p>
       <div id="acciones">
         <div class="pagina">
           <ul id="gastos" aria-hidden="true"></ul>
           <div class="acciones" role="group" aria-label="Qué hacer con este resultado">
-            <button type="button" id="nueva"><span class="largo">Nueva consulta</span><span class="corto">Nueva</span></button>
             <button type="button" id="pdf"><span class="largo">Descargar PDF</span><span class="corto">PDF</span></button>
             <button type="button" id="compartir">Compartir</button>
             <a id="whatsapp" class="boton verde" target="_blank" rel="noreferrer" aria-label="Compartir por WhatsApp">WhatsApp</a>
@@ -206,6 +226,6 @@
     </div>
   </footer>
   <p id="hecho" role="status"></p>
-  <script type="module" src="app.js?v=d759f7b697"></script>
+  <script type="module" src="app.js?v=2c85e3375a"></script>
 </body>
 </html>

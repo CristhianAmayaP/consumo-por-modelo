@@ -1,9 +1,8 @@
-import { base, efecto } from './motor.js?v=d759f7b697'
+import { base, efecto } from './motor.js?v=2c85e3375a'
 
 // Arma el PDF del resultado en el navegador; nada sale de la computadora de la persona.
 // jsPDF (licencia MIT) pesa unos 400 KB, así que se carga recién al pedir el PDF.
 const TINTA = '#16181d', SUAVE = '#565b66', LINEA = '#dfe2e6'
-const TONOS = ['#d91a0b', '#1d4f91', '#b26a00', '#0f766e']
 const IZQ = 16, DER = 194, ANCHO = DER - IZQ
 
 let carga
@@ -83,7 +82,7 @@ export async function crearPdf(result, link) {
     texto(`${soles(car.year)} al año`, DER, y + 24, { size: 12, bold: true, align: 'right' })
     y = Math.max(y + 34, line + 1)
     if (cars.length > 1) {
-      pdf.setFillColor('#f3f5f7').rect(IZQ, y, ANCHO, 2, 'F').setFillColor(TONOS[index]).rect(IZQ, y, (ANCHO * car.month) / top, 2, 'F')
+      pdf.setFillColor('#f3f5f7').rect(IZQ, y, ANCHO, 2, 'F').setFillColor(car.id === result.verdict.winner ? '#1d4f91' : '#b3bac5').rect(IZQ, y, (ANCHO * car.month) / top, 2, 'F')
       y += 7
     }
   })

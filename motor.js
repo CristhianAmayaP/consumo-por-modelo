@@ -79,6 +79,7 @@ export function fuelCosts(cars, params, { precios, margen: margin }) {
     const liters = km * extra * ((cityShare / car.ciudad) * (1 + mas.ciudad) + ((1 - cityShare) / car.carretera) * (1 + mas.carretera))
     const gallons = car.tanque && car.tanque / LITERS_PER_GALLON
     const cost = (liters / LITERS_PER_GALLON) * prices[car.combustible]
+    const month = round(cost, 10)
     return {
       id: car.id,
       name: `${car.marca} ${car.modelo}`,
@@ -89,34 +90,38 @@ export function fuelCosts(cars, params, { precios, margen: margin }) {
       kmPerGallon: Math.round((km / liters) * LITERS_PER_GALLON),
       // Lo que suman (o restan) al mes el aire, las personas y la carga.
       extra: Math.round(((liters - base) / LITERS_PER_GALLON) * prices[car.combustible]),
-      month: round(cost, 10),
+      month,
       // Lo mismo con gasolina premium, para quien la usa. Con un precio propio ya no hace falta.
       premium: !suyos.gasolina && car.combustible === 'gasolina' && precios.premium ? round((cost * precios.premium.reference) / prices.gasolina, 10) : null,
       monthLow: round(cost * (1 - margin), 10),
       monthHigh: round(cost * (1 + margin), 10),
-      year: round(cost * 12, 100),
+      // Doce veces la cifra que se ve, para que la cuenta le salga a quien la haga.
+      year: month * 12,
       declared: car.declarado ?? null,
       // Tanque vacío a lleno, y los kilómetros que alcanza con el recorrido elegido.
       tank: gallons ? { gallons, cost: Math.round(gallons * prices[car.combustible]), km: round((gallons * LITERS_PER_GALLON * km) / liters, 10) } : null,
     }
   })
-  return { km, city: Math.round(cityShare * 100), aire, personas, carga, prices, propios: { gasolina: Boolean(suyos.gasolina), diesel: Boolean(suyos.diesel) }, reference: precios, margin: Math.round(margin * 100), cars: results, summary: summarize(results, margin) }
+  const verdict = concluir(results, margin)
+  return { km, city: Math.round(cityShare * 100), aire, personas, carga, prices, propios: { gasolina: Boolean(suyos.gasolina), diesel: Boolean(suyos.diesel) }, reference: precios, margin: Math.round(margin * 100), cars: results, verdict, summary: verdict && `${verdict.title}. ${verdict.detail}` }
 }
 
 const gastaMenos = (uno, otro, margin) => otro.year * (1 - margin) > uno.year
 
-// Solo se nombra un ganador si la diferencia supera el margen del estimado.
-function summarize(cars, margin) {
-  const known = cars.filter((car) => car.month != null).sort((a, b) => a.year - b.year)
-  if (known.length < 2) return null
+const lista = new Intl.ListFormat('es', { type: 'conjunction' })
+
+/** La conclusión de una comparación. Solo se nombra un ganador si la diferencia supera el margen del estimado. */
+function concluir(cars, margin) {
+  if (cars.length < 2) return null
+  const known = [...cars].sort((a, b) => a.year - b.year)
   const [first, second] = known
-  if (!gastaMenos(first, second, margin)) {
-    return !gastaMenos(first, known.at(-1), margin)
-      ? 'Gasto similar: la diferencia está dentro del margen del estimado.'
-      : 'Los de menor gasto son similares: su diferencia está dentro del margen del estimado.'
+  const nombre = (car) => (known.some((other) => other !== car && other.name === car.name) ? `${car.name} ${car.engine}` : car.name)
+  if (gastaMenos(first, second, margin)) {
+    return { winner: first.id, title: `Menor gasto: ${nombre(first)}`, detail: `Ahorro estimado de S/\u00a0${(second.year - first.year).toLocaleString('en-US')} al año frente al ${nombre(second)}.` }
   }
-  const name = known.some((car) => car !== first && car.name === first.name) ? `${first.name} ${first.engine}` : first.name
-  return `El ${name} es el de menor gasto: S/ ${(second.year - first.year).toLocaleString('en-US')} menos al año que el siguiente.`
+  const similares = known.filter((car) => !gastaMenos(first, car, margin))
+  if (similares.length === known.length) return { winner: null, title: 'Gasto similar', detail: 'La diferencia está dentro del margen del estimado. Conviene decidir por precio, equipamiento y garantía.' }
+  return { winner: null, title: 'Menor gasto, con cifras similares', detail: `${lista.format(similares.map(nombre))}. La diferencia entre ellos está dentro del margen del estimado.` }
 }
 
 /** Con qué se calculó, en una frase: siempre se muestra junto al resultado. */
@@ -137,12 +142,19 @@ export function precioUsado({ cars, prices, propios }) {
 /** Todo lo que respalda las cifras, dicho una sola vez: condiciones, precio y margen. */
 export const base = (result) => `Valores estimados para ${condiciones(result)}. ${precioUsado(result)}. Margen de ±${result.margin} %.`
 
+/** Lo mismo que base, en pocas palabras, para tenerlo a la vista en el celular. */
+export function resumenCorto({ km, city, aire, personas, carga, cars, prices, margin }) {
+  const precios = [...new Set(cars.map(({ fuel }) => fuel))].map((fuel) => `${fuel === 'diesel' ? 'diésel' : 'gasolina'} S/\u00a0${prices[fuel].toFixed(2)}`)
+  return [`${km.toLocaleString('en-US')} km al mes`, city === 50 ? 'mixto' : `${city} % ciudad`, `${aire ? 'con' : 'sin'} aire`, personas === 1 ? '1 persona' : `${personas} personas`, carga && `${carga} kg de carga`, ...precios, `margen ±${margin} %`]
+    .filter(Boolean).map((text) => text.replaceAll(' ', '\u00a0')).join('\u00a0· ')
+}
+
 /** Cuánto cambia el gasto de un auto por esas condiciones, o nada si son las iniciales: [por qué, cuánto]. */
 export function efecto({ aire, personas, carga }, { extra }) {
   if (!aire && personas === PERSONAS && !carga) return null
   const causas = [aire && 'aire', personas !== PERSONAS && (personas === 1 ? '1 persona' : `${personas} personas`), carga && `${carga} kg`].filter(Boolean)
   const nombre = causas.length > 1 ? `${causas.slice(0, -1).join(', ')} y ${causas.at(-1)}` : causas[0]
-  return [`${extra < 0 ? 'Ahorro' : 'Adicional'} por ${nombre}`, `S/\u00a0${Math.abs(extra)} al mes`]
+  return [`${extra < 0 ? 'Ahorro' : 'Incluido'} por ${nombre}`, `S/\u00a0${Math.abs(extra)} al mes`]
 }
 
 /** Prepara lo que hizo src/publicar.js y devuelve lo que usa la página. */
@@ -221,7 +233,7 @@ export function crearMotor(datos) {
       const found = elegidos.length < MAX ? rivales(elegidos) : []
       return {
         ...result,
-        cars: result.cars.map((car, i) => ({ ...car, photo: elegidos[i].grupo.foto, engines: elegidos[i].grupo.motores.map(({ id, nombre }) => ({ id, name: nombre })) })),
+        cars: result.cars.map((car, i) => ({ ...car, brand: elegidos[i].marca, model: elegidos[i].modelo, photo: elegidos[i].grupo.foto, engines: elegidos[i].grupo.motores.map(({ id, nombre }) => ({ id, name: nombre })) })),
         suggestions: found.length ? {
           base: `${elegidos[0].marca} ${elegidos[0].modelo}`, segment: elegidos[0].grupo.segmento,
           cars: tarjetas(found, params),

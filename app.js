@@ -1,7 +1,7 @@
 // Busca, elige y muestra; el cálculo está en motor.js.
 // Los autos y el recorrido van en la dirección, para compartir el resultado y para que funcione "Atrás".
-import { base, crearMotor, efecto, precioPropio } from './motor.js?v=d759f7b697'
-import { crearPdf, peso, rango, tanque } from './pdf.js?v=d759f7b697'
+import { base, crearMotor, efecto, precioPropio, resumenCorto } from './motor.js?v=2c85e3375a'
+import { crearPdf, peso, rango, tanque } from './pdf.js?v=2c85e3375a'
 
 const $ = (id) => document.getElementById(id)
 const soles = (value) => `S/\u00a0${value.toLocaleString('en-US')}`
@@ -45,7 +45,7 @@ const leer = async (url, options) => {
 const preciosDeHoy = leer('precios.json', { cache: 'no-cache' })
   .then((precios) => (['gasolina', 'diesel'].every((fuel) => precios[fuel]?.reference > 1 && precios[fuel].reference < 100) ? precios : null))
   .catch(() => null)
-const motor = Promise.all([leer('datos.json?v=d759f7b697'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
+const motor = Promise.all([leer('datos.json?v=2c85e3375a'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
 const recorrido = () => Object.fromEntries(Object.keys(INICIAL).map((key) => [key, estado[key]]))
 function fallo(text) {
   $('error').textContent = text ?? ''
@@ -195,7 +195,11 @@ function crearBuscador(root, { name, demo }) {
     pending = true
     timer = setTimeout(buscar, 160)
   })
-  input.addEventListener('focus', () => { if (input.value.trim().length >= 2 && list.children.length) abrir(true) })
+  input.addEventListener('focus', () => {
+    // En el celular el teclado tapa media pantalla: el buscador sube para dejar sitio a la lista.
+    if (matchMedia('(max-width: 760px)').matches) form.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' })
+    if (input.value.trim().length >= 2 && list.children.length) abrir(true)
+  })
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') return abrir(false)
     if (!['ArrowDown', 'ArrowUp'].includes(event.key) || !options.length) return
@@ -225,12 +229,12 @@ const otro = crearBuscador($('buscador-comparar'), { name: 'Busca otro auto para
 
 // --- Tarjetas de modelos (más vendidos y rivales) ---
 
-function tarjeta({ photo, top, name, detail, month, id }) {
+function tarjeta({ photo, top, name, detail, month, id, accion }) {
   const item = nodo('li')
   const button = boton('', () => agregar(id))
   const cost = nodo('b', soles(month))
   cost.append(nodo('span', ' al mes'))
-  button.append(imagen(photo), nodo('small', top), nodo('strong', name), cost, nodo('small', detail))
+  button.append(...[imagen(photo), top && nodo('small', top), nodo('strong', name), nodo('small', detail), cost, accion && nodo('span', accion, 'accion')].filter(Boolean))
   item.append(button)
   return item
 }
@@ -257,60 +261,124 @@ function comparacion({ cars, winner }) {
 
 // --- Resultado ---
 
-function pintarAuto(car, index, top, total, result) {
-  const item = nodo('li', '', `tono-${index}`)
+// Las fotos ya cargadas se reutilizan, para que no parpadeen al mover un ajuste.
+const fotos = new Map()
+function fotoFija(url) {
+  if (!fotos.has(url)) {
+    const box = imagen(url)
+    box.firstChild.loading = 'eager'
+    fotos.set(url, box)
+  }
+  return fotos.get(url)
+}
+let masDatos = false
+
+/** El motor: un texto o, si el modelo tiene varios, una lista para cambiarlo. */
+function motorDe(car, index) {
+  if (car.engines.length < 2) return nodo('small', car.engine, 'motor')
+  const box = nodo('span', '', 'motor elegible')
+  const select = nodo('select')
+  select.setAttribute('aria-label', `Motor y combustible del ${car.name}`)
+  for (const { id, name } of car.engines) {
+    const option = new Option(name, id, false, id === car.id)
+    // El mismo motor no puede estar dos veces en la comparación.
+    option.disabled = id !== car.id && estado.autos.includes(id)
+    select.append(option)
+  }
+  select.addEventListener('change', () => {
+    estado.autos = estado.autos.map((id) => (id === car.id ? select.value : id))
+    cambiar({ enfocar: `select[data-lugar="${index}"]` })
+  })
+  select.dataset.lugar = index
+  const text = nodo('small', car.engine)
+  text.setAttribute('aria-hidden', 'true')
+  box.append(text, select)
+  return box
+}
+
+/** Los datos que se consultan menos, iguales para todos los autos: [nombre, valor de cada auto]. */
+function secundarios(result) {
+  const { cars } = result
+  const rows = []
+  const row = (name, value) => rows.push([name, cars.map(value)])
+  if (cars.length > 1) row('Rango estimado al mes', (car) => `${soles(car.monthLow)} a ${soles(car.monthHigh)}`)
+  if (cars.some(({ premium }) => premium)) row('Gasto al mes con premium', (car) => (car.premium ? soles(car.premium) : 'No aplica'))
+  const cambio = efecto(result, cars[0])
+  if (cambio) row(cambio[0], (car) => efecto(result, car)[1])
+  row('Peso', peso)
+  if (cars.some(({ declared }) => declared)) row('Rendimiento según la marca (km por galón)', (car) => (car.declared ? `Ciudad ${rango(car.declared.city)}, carretera ${rango(car.declared.highway)}` : 'No publicado'))
+  return rows
+}
+function botonMas(pintarOtraVez) {
+  const button = boton(masDatos ? 'Ver menos datos' : 'Ver más datos', () => {
+    masDatos = !masDatos
+    pintarOtraVez()
+    document.querySelector('.mas').focus({ preventScroll: true })
+  }, 'mas')
+  button.setAttribute('aria-expanded', String(masDatos))
+  return button
+}
+
+/** Un solo auto: el gasto al mes en grande, y el tanque y el año al lado. */
+function pintarUno(result) {
+  const [car] = result.cars
   const head = nodo('div', '', 'auto')
   const title = nodo('div')
-  title.append(nodo('h2', car.name))
-  if (car.engines.length > 1) {
-    const select = nodo('select')
-    select.setAttribute('aria-label', `Motor y combustible del ${car.name}`)
-    for (const { id, name } of car.engines) {
-      const option = new Option(name, id, false, id === car.id)
-      // El mismo motor no puede estar dos veces en la comparación.
-      option.disabled = id !== car.id && estado.autos.includes(id)
-      select.append(option)
-    }
-    select.addEventListener('change', () => {
-      estado.autos = estado.autos.map((id) => (id === car.id ? select.value : id))
-      cambiar({ enfocar: `select[data-lugar="${index}"]` })
-    })
-    select.dataset.lugar = index
-    title.append(select)
-  } else title.append(nodo('small', car.engine))
-  head.append(imagen(car.photo), title)
-
+  title.append(nodo('h2', car.name), motorDe(car, 0))
+  head.append(fotoFija(car.photo), title)
   const amount = nodo('p', soles(car.month), 'monto')
   amount.append(nodo('span', ' al mes'))
-  item.append(head, nodo('p', 'Gasto estimado', 'antes'), amount, nodo('p', `Rango: ${soles(car.monthLow)} a ${soles(car.monthHigh)}`, 'rango'))
-  if (total > 1) {
-    const bar = nodo('progress')
-    bar.max = top
-    bar.value = car.month
-    bar.setAttribute('aria-hidden', 'true')
-    item.append(bar)
+  const facts = nodo('dl', '', 'claves')
+  const fact = (list, name, ...values) => { const row = nodo('div'); row.append(nodo('dt', name), ...values.map((value) => nodo('dd', value))); list.append(row) }
+  fact(facts, 'Tanque lleno', car.tank ? soles(car.tank.cost) : 'Sin dato', car.tank ? tanque(car) : 'Capacidad no publicada')
+  fact(facts, 'Gasto al año', soles(car.year), `Rinde ${car.kmPerGallon} km por galón`)
+  const box = nodo('div', '', 'uno')
+  box.append(head, nodo('p', 'Gasto estimado', 'antes'), amount, nodo('p', `Rango: ${soles(car.monthLow)} a ${soles(car.monthHigh)}`, 'rango'), facts)
+  if (masDatos) {
+    const more = nodo('dl', '', 'otros')
+    for (const [name, [value]] of secundarios(result)) fact(more, name, value)
+    box.append(more)
   }
-  const facts = nodo('dl')
-  const fact = (name, value) => { const row = nodo('div'); row.append(nodo('dt', name), nodo('dd', value)); facts.append(row) }
-  const cambio = efecto(result, car)
-  fact('Tanque lleno', car.tank ? soles(car.tank.cost) : 'No disponible')
-  facts.firstChild.className = 'lleno'
-  facts.firstChild.append(nodo('dd', car.tank ? tanque(car) : 'Sin capacidad publicada'))
-  fact('Gasto anual', soles(car.year))
-  // Todos los autos llevan las mismas filas, para leerlas de lado a lado.
-  if (result.cars.some(({ premium }) => premium)) fact('Gasto mensual con premium', car.premium ? soles(car.premium) : 'No aplica')
-  if (cambio) fact(...cambio)
-  fact('Rendimiento', `${car.kmPerGallon} km por galón`)
-  fact('Peso', peso(car))
-  if (result.cars.some(({ declared }) => declared)) fact('Rendimiento según la marca', car.declared ? `Ciudad ${rango(car.declared.city)}, carretera ${rango(car.declared.highway)} km por galón` : 'No publicado')
-  item.append(facts)
-  if (total > 1) {
+  box.append(botonMas(() => pintarAutos(result)))
+  return box
+}
+
+/** Varios autos: una columna por auto, para leer la misma cifra de lado a lado también en el celular. */
+function pintarTabla(result) {
+  const { cars, verdict } = result
+  const table = nodo('table', '', `tabla de-${cars.length}`)
+  const con = (tag, role, ...children) => { const element = nodo(tag); element.setAttribute('role', role); element.append(...children); return element }
+  // En el celular las filas se dibujan como cuadrícula; los roles conservan la tabla para los lectores de pantalla.
+  table.setAttribute('role', 'table')
+  table.setAttribute('aria-labelledby', 'titulo')
+  const head = con('tr', 'row', con('td', 'cell'), ...cars.map((car, index) => con('th', 'columnheader', fotoFija(car.photo), nodo('small', car.brand), nodo('strong', car.model), motorDe(car, index))))
+  const body = con('tbody', 'rowgroup')
+  const row = (name, cells, className) => {
+    const element = con('tr', 'row', con('th', 'rowheader', name), ...cells.map((cell) => con('td', 'cell', ...[cell].flat())))
+    if (className) element.className = className
+    body.append(element)
+  }
+  const top = Math.max(...cars.map(({ month }) => month), 1)
+  row('Gasto al mes', cars.map((car) => {
+    const bar = nodo('span', '', car.id === verdict.winner ? 'columna gana' : 'columna')
+    const fill = nodo('i')
+    fill.style.height = `${(car.month / top) * 100}%`
+    bar.append(fill)
+    return [bar, nodo('b', soles(car.month))]
+  }), 'mes')
+  row('Tanque lleno y kilómetros que rinde', cars.map(({ tank }) => (tank ? [nodo('b', soles(tank.cost)), nodo('small', `${tank.gallons.toFixed(1)} galones`), nodo('small', `${tank.km.toLocaleString('en-US')} km`)] : [nodo('small', 'Sin dato')])), 'lleno')
+  row('Gasto al año', cars.map((car) => soles(car.year)))
+  row('Rendimiento (km por galón)', cars.map((car) => String(car.kmPerGallon)))
+  if (masDatos) for (const [name, values] of secundarios(result)) row(name, values, 'otro')
+  row('', cars.map((car) => {
     const remove = boton('Quitar', () => { estado.autos = estado.autos.filter((id) => id !== car.id); cambiar({ enfocar: '#titulo' }) }, 'enlace')
     remove.setAttribute('aria-label', `Quitar ${car.name} ${car.engine}`)
-    item.append(remove)
-  }
-  return item
+    return remove
+  }), 'quitar')
+  table.append(con('thead', 'rowgroup', head), body)
+  return [table, botonMas(() => pintarAutos(result))]
 }
+const pintarAutos = (result) => $('autos').replaceChildren(...[result.cars.length > 1 ? pintarTabla(result) : pintarUno(result)].flat())
 
 function pintarPrecios({ reference: ref, margin }) {
   const range = ({ min, max }) => `S/ ${min.toFixed(2)} y S/ ${max.toFixed(2)}`
@@ -343,15 +411,16 @@ function pintar(result) {
   ultimo = result
   const varios = cars.length > 1
   pintarPrecios(result)
-  $('titulo').textContent = varios ? 'Comparativo de gasto en combustible' : 'Gasto en combustible'
-  $('resumen').textContent = result.summary ?? ''
+  $('titulo').textContent = varios ? 'Comparativo de gasto' : 'Gasto en combustible'
+  $('resumen').children[0].textContent = result.verdict?.title ?? ''
+  $('resumen').children[1].textContent = result.verdict?.detail ?? ''
   $('resumen').hidden = !result.summary
-  const top = Math.max(...cars.map((car) => car.month), 1)
-  $('autos').replaceChildren(...cars.map((car, index) => pintarAuto(car, index, top, cars.length, result)))
-  $('gastos').replaceChildren(...cars.map((car, index) => {
-    const item = nodo('li', '', `tono-${index}`)
+  pintarAutos(result)
+  // El gasto de cada auto se repite en la barra de abajo y en el panel de ajustes, que en el celular tapa el resultado.
+  for (const id of ['gastos', 'vivo']) $(id).replaceChildren(...cars.map((car) => {
+    const item = nodo('li')
     const cost = nodo('b', soles(car.month))
-    cost.append(nodo('span', ' al mes', 'largo'))
+    cost.append(nodo('span', ' al mes'))
     item.append(nodo('small', car.name), cost)
     return item
   }))
@@ -361,13 +430,28 @@ function pintar(result) {
   $('sugeridos').hidden = !suggestions
   if (suggestions) {
     $('sugeridos-titulo').textContent = `Rivales del ${suggestions.base}`
-    $('sugeridos').querySelector('ul').replaceChildren(...suggestions.cars.map((car) => tarjeta({ ...car, top: 'Agregar', detail: car.engine })))
+    $('sugeridos').querySelector('ul').replaceChildren(...suggestions.cars.map((car) => tarjeta({ ...car, top: '', detail: car.engine, accion: 'Comparar' })))
     $('sugeridos').querySelector(':scope > small').textContent = `Segmento ${suggestions.segment}. Primero los más parecidos y más vendidos en Perú, según la AAP.`
   }
   pintarCampos(result)
-  $('condiciones').firstChild.textContent = `${base(result)} `
-  const text = ['*Gasto estimado en combustible*', ...cars.map((car) => `• ${car.name} ${car.engine}: ${soles(car.month)} al mes${car.tank ? `, tanque lleno ${soles(car.tank.cost)}` : ''}`), '', base(result), ''].join('\n')
-  $('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${text}\nVer el detalle: ${location.href}`)}`
+  $('condiciones').firstChild.textContent = resumenCorto(result)
+  $('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(mensaje(result))}`
+}
+
+// La dirección de la barra se guarda con una pausa; esta siempre es la del resultado que se ve.
+const enlace = () => new URL(direccion(), location.href).href
+function mensaje(result) {
+  const { cars, summary } = result
+  const varios = cars.length > 1
+  return [
+    varios ? '*Comparativo de gasto en combustible*' : `*${cars[0].name} ${cars[0].engine}*`,
+    ...cars.flatMap((car) => {
+      const lleno = car.tank && `${varios ? 'tanque lleno' : 'Tanque lleno:'} ${soles(car.tank.cost)}`
+      return varios ? [`• ${car.name} ${car.engine}: *${soles(car.month)} al mes*${lleno ? `, ${lleno}` : ''}`] : [`Gasto estimado: *${soles(car.month)} al mes*`, lleno].filter(Boolean)
+    }),
+    ...(summary ? ['', summary] : []), '', base(result), '',
+    `Ajústalo a tu recorrido: ${enlace()}`,
+  ].join('\n')
 }
 
 function marcarOpciones() {
@@ -387,7 +471,11 @@ function leerDireccion() {
   estado.pagina = PAGINAS.includes(pagina) ? pagina : ''
   estado.autos = estado.pagina ? [] : unicos((params.get('autos') ?? '').split(',').filter(Boolean)).slice(0, MAX)
   for (const key of Object.keys(INICIAL)) estado[key] = params.get(key) ?? INICIAL[key]
-  $('km').value = estado.km
+  ponerKm()
+}
+function ponerKm(desde) {
+  if (desde !== 'km') $('km').value = estado.km
+  if (desde !== 'km-rango') $('km-rango').value = estado.km
 }
 
 let turno = 0
@@ -411,6 +499,7 @@ async function mostrar({ enfocar } = {}) {
 function ver(parte, enfocar) {
   fallo()
   document.body.dataset.parte = parte
+  if (parte !== 'resultado') panel(false)
   $('inicio').hidden = parte !== 'inicio'
   $('resultado').hidden = parte !== 'resultado'
   for (const pagina of PAGINAS) $(`pagina-${pagina}`).hidden = parte !== pagina
@@ -423,6 +512,7 @@ function ver(parte, enfocar) {
   if (enfocar) document.querySelector(enfocar)?.focus({ preventScroll: true })
 }
 function cambiar(options) {
+  clearTimeout(guardar)
   history.pushState(null, '', direccion())
   return mostrar(options)
 }
@@ -453,7 +543,7 @@ async function irA(pagina) {
 // Una consulta nueva empieza de cero: también vuelve al recorrido inicial.
 $('nueva').addEventListener('click', async () => {
   Object.assign(estado, INICIAL)
-  $('km').value = estado.km
+  ponerKm()
   await irA('')
   $('buscador-inicio-texto').focus()
 })
@@ -465,23 +555,39 @@ for (const link of document.querySelectorAll('[data-pagina]')) link.addEventList
 $('pdf').addEventListener('click', async () => {
   $('pdf').disabled = true
   avisar('Preparando el PDF.')
-  try { await crearPdf(ultimo, location.href); avisar('PDF listo. Búscalo en tus descargas.') } catch { avisar('No pudimos crear el PDF. Inténtalo otra vez.') }
+  try { await crearPdf(ultimo, enlace()); avisar('PDF listo. Búscalo en tus descargas.') } catch { avisar('No pudimos crear el PDF. Inténtalo otra vez.') }
   $('pdf').disabled = false
 })
 // Abre el menú de compartir del equipo; si no tiene, copia el enlace.
 $('compartir').addEventListener('click', async () => {
   if (navigator.share) {
-    try { return await navigator.share({ title: document.title, url: location.href }) } catch (error) { if (error.name === 'AbortError') return }
+    try { return await navigator.share({ title: document.title, url: enlace() }) } catch (error) { if (error.name === 'AbortError') return }
   }
-  try { await navigator.clipboard.writeText(location.href); avisar('Enlace copiado.') } catch { avisar('No pudimos copiarlo. Copia la dirección del navegador.') }
+  try { await navigator.clipboard.writeText(enlace()); avisar('Enlace copiado.') } catch { avisar('No pudimos copiarlo. Copia la dirección del navegador.') }
 })
-addEventListener('popstate', () => { leerDireccion(); mostrar() })
+addEventListener('popstate', () => { clearTimeout(guardar); leerDireccion(); mostrar() })
 
-$('cambiar').addEventListener('click', () => { $('ajustes').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }); $('km').focus({ preventScroll: true }) })
+// En el celular los ajustes son un panel sobre la barra de abajo: el gasto sigue a la vista mientras se cambian.
+const celular = matchMedia('(max-width: 760px)')
+function panel(abierto) {
+  document.body.classList.toggle('ajustando', abierto)
+  $('cambiar').setAttribute('aria-expanded', String(abierto))
+}
+$('cambiar').addEventListener('click', () => {
+  if (!celular.matches) { $('ajustes').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }); return $('km').focus({ preventScroll: true }) }
+  panel(true)
+  $('ajustes').scrollTop = 0
+  $('ajustes-titulo').focus({ preventScroll: true })
+})
+function cerrarPanel() { panel(false); $('cambiar').focus({ preventScroll: true }) }
+$('listo').addEventListener('click', cerrarPanel)
+$('ajustes').addEventListener('keydown', (event) => { if (event.key === 'Escape' && celular.matches) cerrarPanel() })
 
-let pausa
-const ajustar = () => { history.replaceState(null, '', direccion()); mostrar() }
-$('km').addEventListener('input', () => { estado.km = $('km').value; clearTimeout(pausa); pausa = setTimeout(ajustar, 250) })
+let pausa, guardar
+// Safari limita cuántas veces por minuto cambia la dirección, así que se guarda al terminar de mover.
+const ajustar = () => { clearTimeout(guardar); guardar = setTimeout(() => { if (estado.autos.length) history.replaceState(null, '', direccion()) }, 300); mostrar() }
+$('km').addEventListener('input', () => { estado.km = $('km').value; ponerKm('km'); clearTimeout(pausa); pausa = setTimeout(ajustar, 250) })
+$('km-rango').addEventListener('input', () => { estado.km = $('km-rango').value; ponerKm('km-rango'); ajustar() })
 for (const campo of document.querySelectorAll('[data-precio]')) {
   const fuel = campo.dataset.precio
   const input = campo.querySelector('input')
@@ -501,7 +607,7 @@ for (const campo of document.querySelectorAll('[data-precio]')) {
 for (const group of document.querySelectorAll('[data-campo]')) group.addEventListener('click', ({ target }) => {
   if (target.tagName !== 'BUTTON') return
   estado[group.dataset.campo] = target.value
-  if (group.dataset.campo === 'km') $('km').value = target.value
+  if (group.dataset.campo === 'km') ponerKm()
   ajustar()
 })
 

@@ -19,10 +19,10 @@
   <link rel="canonical" href="https://cristhianamayap.github.io/consumo-por-modelo/">
   <link rel="icon" href="marca/icono.svg" type="image/svg+xml">
   <link rel="preload" href="marca/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="datos.json?v=6d560e5ad7" as="fetch" crossorigin>
+  <link rel="preload" href="datos.json?v=1d0c359020" as="fetch" crossorigin>
   <!-- Un enlace compartido abre un resultado: así no asoma antes el inicio. Si cambia una letra, cambia su hash en la CSP. -->
   <script>if(/[?&](autos|pagina)=/.test(location.search))document.documentElement.className='con-consulta'</script>
-  <link rel="stylesheet" href="estilos.css?v=6d560e5ad7">
+  <link rel="stylesheet" href="estilos.css?v=1d0c359020">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -46,6 +46,15 @@
         <a href="como-calculamos-el-consumo/"><span class="largo">Cómo lo calculamos</span><span class="corto">El cálculo</span></a>
         <a href="marcas/">Marcas</a>
       </div>
+      <details id="menu">
+        <summary><i></i>Menú</summary>
+        <ul>
+          <li><a href="marcas/"><strong>Marcas</strong><small>Todos los modelos y su gasto</small></a></li>
+          <li><a href="como-funciona/"><strong>Cómo funciona</strong><small>Busca, ajusta y compara</small></a></li>
+          <li><a href="como-calculamos-el-consumo/"><strong>Cómo lo calculamos</strong><small>De los kilómetros a los soles</small></a></li>
+          <li><a href="fuentes/"><strong>De dónde salen los datos</strong><small>Osinergmin, Inmetro y las marcas</small></a></li>
+        </ul>
+      </details>
     </nav>
   </header>
   <main>
@@ -161,6 +170,6 @@
     </div>
   </footer>
   <p id="hecho" role="status"></p>
-  <script type="module" src="app.js?v=6d560e5ad7"></script>
+  <script type="module" src="app.js?v=1d0c359020"></script>
 </body>
 </html>

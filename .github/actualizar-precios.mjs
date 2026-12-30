@@ -12,6 +12,12 @@ const PRODUCTOS = {
   premium: { label: 'Gasohol premium', nombre: 'GASOHOL PREMIUM' },
   diesel: { label: 'Diésel B5 S-50 UV', nombre: 'DIESEL B5 S-50 UV' },
 }
+// Se guardan si vienen bien; si no, queda el precio anterior y los demás se actualizan igual.
+// El GNV cuesta en provincias hasta 60 % más que en Lima, así que se acepta el doble de la mediana.
+const GASES = {
+  glp: { label: 'GLP', nombre: 'GLP - G', unidad: /^gal/i, minimo: 500, tope: 2 },
+  gnv: { label: 'GNV', nombre: 'GAS NATURAL VEHICULAR COMPRIMIDO', unidad: /^metros/i, minimo: 100, tope: 2 },
+}
 const MINIMO_GRIFOS = 1000
 const CAMBIO_MAXIMO = 0.25
 const DIAS_MAXIMO = 7
@@ -70,14 +76,15 @@ export function resumir(filas, { minimo = MINIMO_GRIFOS, hoy = hoyEnLima() } = {
   let ultimo = 0
   // Un grifo que registra mal el año no puede adelantar la fecha de toda la lista.
   const manana = (Date.parse(hoy) - INICIO_EXCEL) / DIA + 1
-  for (const [clave, { label, nombre }] of Object.entries(PRODUCTOS)) {
+  for (const [clave, { label, nombre, unidad = /^gal/i, minimo: suyo, tope = 1.5 }] of Object.entries({ ...PRODUCTOS, ...GASES })) {
     const validas = filas.filter((fila) => fila.PRODUCTO?.trim().toUpperCase() === nombre
-      && fila.PRODUCTO_ACTIVO === 'SI' && /^gal/i.test(fila.UNIDAD ?? '') && Number(fila.PRECIO_VENTA) > 0)
-    if (validas.length < minimo) throw new Error(`Solo hay ${validas.length} grifos con ${label}; no parece la lista completa`)
+      && fila.PRODUCTO_ACTIVO === 'SI' && unidad.test(fila.UNIDAD ?? '') && Number(fila.PRECIO_VENTA) > 0)
+    if (suyo && validas.length < Math.min(suyo, minimo)) continue
+    if (validas.length < minimo && !suyo) throw new Error(`Solo hay ${validas.length} grifos con ${label}; no parece la lista completa`)
     const todos = validas.map((fila) => Number(fila.PRECIO_VENTA)).sort((a, b) => a - b)
     const mediana = todos[Math.floor(todos.length / 2)]
     // Hay errores de digitación, como S/ 2 por galón: no cuentan los que se alejan más de la mitad.
-    const buenos = todos.filter((price) => price > mediana * 0.5 && price < mediana * 1.5)
+    const buenos = todos.filter((price) => price > mediana * 0.5 && price < mediana * tope)
     const corte = (share) => buenos[Math.round((buenos.length - 1) * share)]
     precios[clave] = {
       label, min: corte(0.05), max: corte(0.95),
@@ -95,6 +102,10 @@ export function resumir(filas, { minimo = MINIMO_GRIFOS, hoy = hoyEnLima() } = {
 export function revisar(nuevo, anterior, hoy = hoyEnLima()) {
   if (Date.parse(hoy) - Date.parse(nuevo.date) > DIAS_MAXIMO * DIA) throw new Error(`La lista es del ${nuevo.date}: Osinergmin no la actualiza hace más de ${DIAS_MAXIMO} días`)
   if (!anterior) return
+  for (const clave of Object.keys(GASES)) {
+    const salto = nuevo[clave] && anterior[clave] ? Math.abs(nuevo[clave].reference / anterior[clave].reference - 1) : 0
+    if (anterior[clave] && (!nuevo[clave] || salto > CAMBIO_MAXIMO)) nuevo[clave] = anterior[clave]
+  }
   // Una fecha futura ya guardada es un error y no debe frenar a las listas correctas.
   if (nuevo.date < anterior.date && anterior.date <= hoy) throw new Error(`La lista es del ${nuevo.date}, más antigua que la guardada (${anterior.date})`)
   for (const clave of Object.keys(PRODUCTOS)) {
@@ -133,5 +144,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const nuevo = resumir(leerExcel(local ? readFileSync(local) : await descargar()))
   revisar(nuevo, existsSync(destino) ? JSON.parse(readFileSync(destino, 'utf8')) : null)
   writeFileSync(destino, `${JSON.stringify(nuevo, null, 1)}\n`)
-  console.log(`Precios al ${nuevo.date}: ${Object.keys(PRODUCTOS).map((clave) => `${nuevo[clave].label} S/ ${nuevo[clave].reference}`).join(', ')}`)
+  console.log(`Precios al ${nuevo.date}: ${Object.keys({ ...PRODUCTOS, ...GASES }).filter((clave) => nuevo[clave]).map((clave) => `${nuevo[clave].label} S/ ${nuevo[clave].reference}`).join(', ')}`)
 }

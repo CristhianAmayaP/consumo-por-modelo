@@ -1,24 +1,38 @@
 {
  "gasolina": {
   "label": "Gasohol regular",
-  "min": 17.35,
+  "min": 17.32,
   "max": 22,
-  "reference": 19.3,
-  "grifos": 4791
+  "reference": 19.29,
+  "grifos": 4792
  },
  "premium": {
   "label": "Gasohol premium",
   "min": 18.49,
   "max": 23.99,
-  "reference": 20.86,
-  "grifos": 4149
+  "reference": 20.85,
+  "grifos": 4150
  },
  "diesel": {
   "label": "Diésel B5 S-50 UV",
-  "min": 18.59,
+  "min": 18.5,
   "max": 25.99,
-  "reference": 21.7,
-  "grifos": 5170
+  "reference": 21.65,
+  "grifos": 5169
+ },
+ "glp": {
+  "label": "GLP",
+  "min": 7.99,
+  "max": 10.75,
+  "reference": 9.01,
+  "grifos": 1786
+ },
+ "gnv": {
+  "label": "GNV",
+  "min": 1.62,
+  "max": 2.54,
+  "reference": 1.89,
+  "grifos": 343
  },
  "place": "Perú",
  "date": "2026-12-30",

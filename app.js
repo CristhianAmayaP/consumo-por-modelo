@@ -211,6 +211,9 @@ function crearBuscador(root, { name, demo }) {
   return { limpiar: () => escribir(''), buscar: (text) => { escribir(text); clear.hidden = false; input.focus(); buscar() } }
 }
 
+new IntersectionObserver(([logo]) => document.querySelector('.marca').classList.toggle('visible', !logo.isIntersecting), { rootMargin: '-68px 0px 0px' })
+  .observe(document.querySelector('.portada h1 img'))
+
 const portada = crearBuscador($('buscador-inicio'), { name: 'Busca un auto por marca o modelo', demo: true })
 const otro = crearBuscador($('buscador-comparar'), { name: 'Busca otro auto para comparar', demo: false })
 

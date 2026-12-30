@@ -1,4 +1,4 @@
-import { condiciones, efecto, precioUsado } from './motor.js?v=fade76885b'
+import { condiciones, efecto, precioUsado } from './motor.js?v=74b5057539'
 
 // Arma el PDF del resultado en el navegador; nada sale de la computadora de la persona.
 // jsPDF (licencia MIT) pesa unos 400 KB, así que se carga recién al pedir el PDF.
@@ -32,7 +32,7 @@ async function imagen(url, width) {
 
 const soles = (value) => `S/ ${value.toLocaleString('en-US')}`
 export const rango = ([low, high]) => (low === high ? `${low}` : `${low} a ${high}`)
-export const tanque = ({ tank }) => `${soles(tank.cost)}, unos ${tank.gallons.toFixed(1)} galones. Alcanza para unos ${tank.km.toLocaleString('en-US')} km`
+export const tanque = ({ tank }) => `Unos ${tank.gallons.toFixed(1)} galones, alcanza para unos ${tank.km.toLocaleString('en-US')} km`
 export const peso = ({ weight, weightEstimated }) => `${weightEstimated ? 'Unos ' : ''}${(weightEstimated ? Math.round(weight / 10) * 10 : weight).toLocaleString('en-US')} kg${weightEstimated ? ', estimado' : ''}`
 
 export async function crearPdf(result, link) {

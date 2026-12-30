@@ -1,7 +1,7 @@
 // Busca, elige y muestra; el cálculo está en motor.js.
 // Los autos y el recorrido van en la dirección, para compartir el resultado y para que funcione "Atrás".
-import { condiciones, crearMotor, efecto, precioUsado } from './motor.js?v=fade76885b'
-import { crearPdf, peso, rango, tanque } from './pdf.js?v=fade76885b'
+import { condiciones, crearMotor, efecto, precioUsado } from './motor.js?v=74b5057539'
+import { crearPdf, peso, rango, tanque } from './pdf.js?v=74b5057539'
 
 const $ = (id) => document.getElementById(id)
 const soles = (value) => `S/\u00a0${value.toLocaleString('en-US')}`
@@ -45,7 +45,7 @@ const leer = async (url, options) => {
 const preciosDeHoy = leer('precios.json', { cache: 'no-cache' })
   .then((precios) => (['gasolina', 'diesel'].every((fuel) => precios[fuel]?.reference > 1 && precios[fuel].reference < 100) ? precios : null))
   .catch(() => null)
-const motor = Promise.all([leer('datos.json?v=fade76885b'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
+const motor = Promise.all([leer('datos.json?v=74b5057539'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
 const recorrido = () => Object.fromEntries(Object.keys(INICIAL).map((key) => [key, estado[key]]))
 function fallo(text) {
   $('error').textContent = text ?? ''
@@ -293,8 +293,10 @@ function pintarAuto(car, index, top, total, result) {
   const facts = nodo('dl')
   const fact = (name, value) => { const row = nodo('div'); row.append(nodo('dt', name), nodo('dd', value)); facts.append(row) }
   const cambio = efecto(result, car)
+  fact('Tanque lleno', car.tank ? soles(car.tank.cost) : 'Sin dato')
+  facts.firstChild.className = 'lleno'
+  facts.firstChild.append(nodo('dd', car.tank ? tanque(car) : 'No encontramos cuánto entra en su tanque.'))
   if (cambio) fact(...cambio)
-  fact('Llenar el tanque', car.tank ? tanque(car) : 'Sin dato: no encontramos cuánto entra en su tanque')
   fact('Al año', `Unos ${soles(car.year)}`)
   if (car.premium) fact('Con gasolina premium', `Unos ${soles(car.premium)} al mes`)
   fact('Margen del estimado, al mes', `Entre ${soles(car.monthLow)} y ${soles(car.monthHigh)}`)
@@ -457,6 +459,24 @@ for (const group of document.querySelectorAll('[data-campo]')) group.addEventLis
   if (group.dataset.campo === 'km') $('km').value = target.value
   ajustar()
 })
+
+// Una pestaña abierta, o la copia que guarda el navegador, puede quedarse en una versión anterior.
+// Si ya hay otra publicada, recarga; la consulta sigue igual porque va en la dirección.
+const version = new URL(import.meta.url).searchParams.get('v')
+async function renovar() {
+  if (!version || document.hidden) return
+  const nueva = await leer('version.json', { cache: 'no-store' }).then((data) => data.version).catch(() => null)
+  if (!nueva || nueva === version || document.activeElement.tagName === 'INPUT') return
+  try {
+    // Un solo intento por versión, para no recargar sin fin.
+    if (sessionStorage.getItem('renovada') === nueva) return
+    sessionStorage.setItem('renovada', nueva)
+  } catch { return }
+  location.reload()
+}
+renovar()
+document.addEventListener('visibilitychange', renovar)
+setInterval(renovar, 5 * 60 * 1000)
 
 leerDireccion()
 mostrar()

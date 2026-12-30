@@ -19,10 +19,10 @@
   <link rel="canonical" href="https://cristhianamayap.github.io/consumo-por-modelo/">
   <link rel="icon" href="marca/icono.svg" type="image/svg+xml">
   <link rel="preload" href="marca/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="datos.json?v=fda9fb5f1e" as="fetch" crossorigin>
+  <link rel="preload" href="datos.json?v=b7838538e5" as="fetch" crossorigin>
   <!-- Un enlace compartido abre un resultado: así no asoma antes el inicio. Si cambia una letra, cambia su hash en la CSP. -->
   <script>if(/[?&](autos|pagina)=/.test(location.search))document.documentElement.className='con-consulta'</script>
-  <link rel="stylesheet" href="estilos.css?v=fda9fb5f1e">
+  <link rel="stylesheet" href="estilos.css?v=b7838538e5">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -100,11 +100,13 @@
           </div>
           <div class="campo">
             <label for="km">Kilómetros al mes</label>
-            <input id="km" type="number" inputmode="numeric" min="50" max="20000" step="50" value="1000">
+            <input id="km" type="number" inputmode="numeric" min="50" max="20000" step="50" value="1000" aria-describedby="nota-km">
             <input id="km-rango" type="range" min="100" max="4000" step="100" value="1000" aria-label="Kilómetros al mes">
             <div class="opciones" data-campo="km" role="group" aria-label="Recorridos frecuentes">
               <button type="button" value="500">500</button><button type="button" value="1000">1,000</button><button type="button" value="1500">1,500</button><button type="button" value="2000">2,000</button>
             </div>
+            <small id="nota-km"></small>
+            <button type="button" id="km-diario" class="enlace" hidden></button>
           </div>
           <div class="campo precio" data-precio="gasolina">
             <label for="precio-gasolina">Gasolina, S/ por galón</label>
@@ -169,6 +171,6 @@
     </div>
   </footer>
   <p id="hecho" role="status"></p>
-  <script type="module" src="app.js?v=fda9fb5f1e"></script>
+  <script type="module" src="app.js?v=b7838538e5"></script>
 </body>
 </html>

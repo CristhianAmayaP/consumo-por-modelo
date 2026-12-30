@@ -119,7 +119,7 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 ### Ford
 
-- [Ford Territory](https://cristhianamayap.github.io/consumo-por-modelo/ford/territory/): 1.5 gasolina, 42 km por galón; 1.5 híbrido, 55 km por galón
+- [Ford Territory](https://cristhianamayap.github.io/consumo-por-modelo/ford/territory/): 1.5 gasolina, 42 km por galón; 1.5 híbrido, 48 km por galón
 - [Ford Ranger](https://cristhianamayap.github.io/consumo-por-modelo/ford/ranger/): 2.0 diésel, 168 HP, 41 km por galón; 2.0 diésel, 202 HP, 38 km por galón; 3.0 diésel, 36 km por galón
 - [Ford Maverick](https://cristhianamayap.github.io/consumo-por-modelo/ford/maverick/): 2.0 gasolina, 36 km por galón; 2.5 híbrido, 50 km por galón
 - [Ford Bronco Sport](https://cristhianamayap.github.io/consumo-por-modelo/ford/bronco-sport/): 2.0 gasolina, 36 km por galón; 1.5 gasolina, 40 km por galón
@@ -299,7 +299,7 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 - [Nissan Versa](https://cristhianamayap.github.io/consumo-por-modelo/nissan/versa/): 1.6 gasolina, 49 km por galón
 - [Nissan Qashqai](https://cristhianamayap.github.io/consumo-por-modelo/nissan/qashqai/): gasolina, 44 km por galón
 - [Nissan Frontier](https://cristhianamayap.github.io/consumo-por-modelo/nissan/frontier/): 2.5 diésel, 188 HP, 40 km por galón; 2.5 diésel, 161 HP, 42 km por galón
-- [Nissan X-Trail](https://cristhianamayap.github.io/consumo-por-modelo/nissan/x-trail/): 2.5 gasolina, 181 HP, 40 km por galón; híbrido, 49 km por galón; gasolina, 205 HP, 37 km por galón
+- [Nissan X-Trail](https://cristhianamayap.github.io/consumo-por-modelo/nissan/x-trail/): 2.5 gasolina, 40 km por galón; 1.5 híbrido, 49 km por galón
 - [Nissan Pathfinder](https://cristhianamayap.github.io/consumo-por-modelo/nissan/pathfinder/): 3.5 gasolina, 34 km por galón
 
 ### Omoda

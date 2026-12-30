@@ -14,6 +14,11 @@ const PRODUCTOS = {
 }
 const MINIMO_GRIFOS = 1000
 const CAMBIO_MAXIMO = 0.25
+const DIAS_MAXIMO = 7
+const DIA = 86400000
+// Excel cuenta los días desde el 30-12-1899.
+const INICIO_EXCEL = Date.UTC(1899, 11, 30)
+const hoyEnLima = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date())
 
 /** Archivos de un .zip, por nombre. */
 function descomprimir(zip) {
@@ -60,9 +65,11 @@ export function leerExcel(buffer) {
 const dosDecimales = (value) => Math.round(value * 100) / 100
 
 /** Promedio simple entre grifos. min y max dejan fuera al 5 % más barato y al 5 % más caro. */
-export function resumir(filas, { minimo = MINIMO_GRIFOS } = {}) {
+export function resumir(filas, { minimo = MINIMO_GRIFOS, hoy = hoyEnLima() } = {}) {
   const precios = {}
   let ultimo = 0
+  // Un grifo que registra mal el año no puede adelantar la fecha de toda la lista.
+  const manana = (Date.parse(hoy) - INICIO_EXCEL) / DIA + 1
   for (const [clave, { label, nombre }] of Object.entries(PRODUCTOS)) {
     const validas = filas.filter((fila) => fila.PRODUCTO?.trim().toUpperCase() === nombre
       && fila.PRODUCTO_ACTIVO === 'SI' && /^gal/i.test(fila.UNIDAD ?? '') && Number(fila.PRECIO_VENTA) > 0)
@@ -76,18 +83,20 @@ export function resumir(filas, { minimo = MINIMO_GRIFOS } = {}) {
       label, min: corte(0.05), max: corte(0.95),
       reference: dosDecimales(buenos.reduce((sum, price) => sum + price, 0) / buenos.length), grifos: buenos.length,
     }
-    for (const fila of validas) ultimo = Math.max(ultimo, Number(fila.FCHA_REGISTRO) || 0)
+    for (const fila of validas) if (Number(fila.FCHA_REGISTRO) < manana) ultimo = Math.max(ultimo, Number(fila.FCHA_REGISTRO))
   }
   if (!ultimo) throw new Error('El Excel de Osinergmin no trae fechas')
-  // Excel cuenta los días desde el 30-12-1899; la fecha ya viene en hora de Perú.
-  const date = new Date(Date.UTC(1899, 11, 30) + Math.floor(ultimo) * 86400000).toISOString().slice(0, 10)
+  // La fecha ya viene en hora de Perú.
+  const date = new Date(INICIO_EXCEL + Math.floor(ultimo) * DIA).toISOString().slice(0, 10)
   return { ...precios, place: 'Perú', date, source: 'Osinergmin, los precios que muestra Facilito', url: PAGINA }
 }
 
-/** Si un precio salta de golpe, algo cambió en el Excel: mejor quedarse con el anterior y avisar. */
-export function revisar(nuevo, anterior) {
+/** Si la lista dejó de actualizarse o un precio salta de golpe, mejor quedarse con el anterior y avisar. */
+export function revisar(nuevo, anterior, hoy = hoyEnLima()) {
+  if (Date.parse(hoy) - Date.parse(nuevo.date) > DIAS_MAXIMO * DIA) throw new Error(`La lista es del ${nuevo.date}: Osinergmin no la actualiza hace más de ${DIAS_MAXIMO} días`)
   if (!anterior) return
-  if (nuevo.date < anterior.date) throw new Error(`La lista es del ${nuevo.date}, más antigua que la guardada (${anterior.date})`)
+  // Una fecha futura ya guardada es un error y no debe frenar a las listas correctas.
+  if (nuevo.date < anterior.date && anterior.date <= hoy) throw new Error(`La lista es del ${nuevo.date}, más antigua que la guardada (${anterior.date})`)
   for (const clave of Object.keys(PRODUCTOS)) {
     const cambio = nuevo[clave].reference / anterior[clave].reference - 1
     if (Math.abs(cambio) > CAMBIO_MAXIMO) throw new Error(`${nuevo[clave].label} pasó de ${anterior[clave].reference} a ${nuevo[clave].reference}; revísalo a mano`)

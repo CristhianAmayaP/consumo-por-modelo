@@ -1,0 +1,135 @@
+// Busca modelos y calcula su gasto en el navegador, con los datos de datos.json.
+// Todos los autos se miden con el mismo estimado; lo que declara una marca se muestra aparte y no
+// entra en el cálculo, porque compararlo con un estimado favorecería al que lo publica.
+
+const LITERS_PER_GALLON = 3.785
+const MAX = 4
+const RIVALES = 3
+const CUANTOS = 6
+const CUANTOS_MARCA = 40
+// Hasta aquí la búsqueda apunta a un modelo (y no a una marca), y se muestran sus rivales.
+const POCOS = 3
+
+const sinTildes = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+
+/**
+ * Modelos que coinciden, primero los que empiezan por lo escrito. El resto del orden es el de
+ * datos.json: los más vendidos antes.
+ * Cada palabra debe ser el comienzo de una palabra del nombre; "crv" y "cx5" también traen "CR-V" y "CX-5".
+ */
+function buscar(q, modelos) {
+  const escrito = sinTildes(q).trim().slice(0, 60)
+  const words = escrito.split(/\s+/).map((word) => word.replace(/[-/]/g, '')).filter(Boolean)
+  if (escrito.length < 2 || !words.length) return { modelos: [], preciso: false }
+  const coincide = ({ marca, modelo }) => {
+    const parts = sinTildes(`${marca} ${modelo}`).split(/[\s\-/]+/).filter(Boolean)
+    const joined = parts.flatMap((part, i) => [part, part + (parts[i + 1] ?? ''), part + (parts[i + 1] ?? '') + (parts[i + 2] ?? '')])
+    return words.every((word) => joined.some((part) => part.startsWith(word)))
+  }
+  const empieza = ({ modelo }) => (words.some((word) => sinTildes(modelo).replace(/[-/]/g, '').startsWith(word)) ? 0 : 1)
+  const found = modelos.filter(coincide).sort((a, b) => empieza(a) - empieza(b))
+  const esMarca = found.some(({ marca }) => sinTildes(marca) === escrito)
+  return { modelos: found.slice(0, esMarca ? CUANTOS_MARCA : CUANTOS), preciso: found.length > 0 && found.length <= POCOS && !esMarca }
+}
+
+const clamp = (value, low, high, fallback) => {
+  const number = Number(value)
+  return value === undefined || value === '' || !Number.isFinite(number) ? fallback : Math.min(Math.max(number, low), high)
+}
+const round = (value, step) => Math.round(value / step) * step
+
+/** Gasto mensual y anual de cada auto para un recorrido y unos precios por galón. */
+export function fuelCosts(cars, params, { precios, margen: margin }) {
+  const km = clamp(params.km, 50, 20000, 1000)
+  const cityShare = clamp(params.city, 0, 100, 50) / 100
+  const prices = {
+    gasolina: clamp(params.gasolina, 1, 100, precios.gasolina.reference),
+    diesel: clamp(params.diesel, 1, 100, precios.diesel.reference),
+  }
+  const results = cars.map((car) => {
+    const liters = km * (cityShare / car.ciudad + (1 - cityShare) / car.carretera)
+    const cost = (liters / LITERS_PER_GALLON) * prices[car.combustible]
+    return {
+      id: car.id,
+      name: `${car.marca} ${car.modelo}`,
+      version: car.version,
+      fuel: car.combustible,
+      kmPerGallon: Math.round((km / liters) * LITERS_PER_GALLON),
+      month: round(cost, 10),
+      monthLow: round(cost * (1 - margin), 10),
+      monthHigh: round(cost * (1 + margin), 10),
+      year: round(cost * 12, 100),
+      declared: car.declarado ?? null,
+    }
+  })
+  return { km, city: Math.round(cityShare * 100), prices, reference: precios, margin: Math.round(margin * 100), cars: results, summary: summarize(results, margin) }
+}
+
+// Solo se nombra un ganador si la diferencia supera el margen del estimado.
+function summarize(cars, margin) {
+  const known = cars.filter((car) => car.month != null).sort((a, b) => a.year - b.year)
+  if (known.length < 2) return null
+  const [first, second] = known
+  if (second.year * (1 - margin) <= first.year) {
+    return known.at(-1).year * (1 - margin) <= first.year
+      ? 'Gastarían casi lo mismo: la diferencia es menor que el margen del estimado.'
+      : 'Los de menor gasto quedan muy parejos: su diferencia es menor que el margen del estimado.'
+  }
+  return `El ${first.name} es el que menos gastaría: unos S/ ${(second.year - first.year).toLocaleString('en-US')} menos al año que el siguiente.`
+}
+
+/** Prepara lo que hizo src/publicar.js y devuelve lo que usa la página. */
+export function crearMotor(datos) {
+  const modelos = datos.modelos.map((modelo) => ({ ...modelo, versiones: [] }))
+  const autos = datos.autos.map(({ modelo, ...auto }) => ({ ...auto, grupo: modelos[modelo], marca: modelos[modelo].marca, modelo: modelos[modelo].modelo }))
+  for (const auto of autos) auto.grupo.versiones.push(auto)
+  const byId = new Map(autos.map((auto) => [auto.id, auto]))
+  const costos = (cars, params) => fuelCosts(cars, params, datos)
+
+  // Un modelo en una lista: se elige su versión de menor gasto, y ese es el "desde" que se muestra.
+  // Los precios y el recorrido son los que la persona ya puso; si no, los iniciales.
+  function tarjeta(grupo, params) {
+    const { cars } = costos(grupo.versiones, params)
+    const car = cars.reduce((least, item) => (item.month < least.month ? item : least))
+    return { id: car.id, brand: grupo.marca, model: grupo.modelo, versions: cars.length, month: car.month, photo: grupo.foto }
+  }
+
+  /** Hasta tres rivales del primero de los elegidos, uno por marca. */
+  function rivales(elegidos) {
+    if (!elegidos[0]?.rivales.length) return []
+    const usados = new Set(elegidos.map(({ grupo }) => grupo))
+    const marcas = new Set()
+    return elegidos[0].rivales.map((index) => autos[index])
+      .filter(({ grupo, marca }) => !usados.has(grupo) && !marcas.has(marca) && marcas.add(marca)).slice(0, RIVALES)
+  }
+
+  return {
+    inicio: () => ({
+      brands: [...new Set(modelos.map(({ marca }) => marca))].sort((a, b) => a.localeCompare(b, 'es')),
+      models: modelos.length,
+      top: datos.portada.map((index) => ({ segment: modelos[index].segmento, ...tarjeta(modelos[index], {}) })),
+      credits: datos.creditos,
+    }),
+    buscar(params) {
+      const { modelos: found, preciso } = buscar(params.q ?? '', modelos)
+      const items = preciso ? rivales([found[0].versiones[0]]).map(({ grupo }) => grupo).filter((grupo) => !found.includes(grupo)) : []
+      return {
+        models: found.map((grupo) => tarjeta(grupo, params)),
+        rivals: items.length ? { of: `${found[0].marca} ${found[0].modelo}`, items: items.map((grupo) => tarjeta(grupo, params)) } : null,
+      }
+    },
+    calcular({ autos: ids = '', ...params } = {}) {
+      const elegidos = [...new Set(ids.split(','))].flatMap((id) => byId.get(id) ?? []).slice(0, MAX)
+      const result = costos(elegidos, params)
+      const found = elegidos.length < MAX ? rivales(elegidos) : []
+      return {
+        ...result,
+        cars: result.cars.map((car, i) => ({ ...car, photo: elegidos[i].grupo.foto, versions: elegidos[i].grupo.versiones.map(({ id, version }) => ({ id, version })) })),
+        suggestions: found.length ? {
+          base: `${elegidos[0].marca} ${elegidos[0].modelo}`, segment: elegidos[0].grupo.segmento,
+          cars: costos(found, params).cars.map(({ id, name, version, month }, i) => ({ id, name, version, month, photo: found[i].grupo.foto })),
+        } : null,
+      }
+    },
+  }
+}

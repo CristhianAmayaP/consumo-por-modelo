@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>Consumo por modelo: cuánto gastarías en combustible</title>
+  <meta name="description" content="Busca un auto nuevo vendido en Perú y mira cuánto gastarías en combustible al mes y al año.">
+  <link rel="icon" href="marca/icono.svg" type="image/svg+xml">
+  <link rel="preload" href="marca/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header id="barra" hidden>
+    <div class="pagina">
+      <a class="marca" href="./" data-inicio aria-label="Consumo por modelo. Ir al inicio"><img src="marca/consumo-compacto.svg" alt="" width="136" height="38"><span>by <strong>Automotor.pe</strong></span></a>
+      <div class="acciones">
+        <button type="button" id="nueva">Nueva búsqueda</button>
+        <a id="whatsapp" class="boton verde" target="_blank" rel="noreferrer">WhatsApp</a>
+        <button type="button" id="copiar">Copiar enlace</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <p id="error" class="pagina" role="alert" hidden></p>
+
+    <section id="inicio" hidden>
+      <div class="pagina portada">
+        <h1><img src="marca/consumo.svg" alt="Consumo por modelo" width="430" height="188"></h1>
+        <p class="lema">Busca un auto y mira cuánto gastarías en combustible</p>
+        <div id="buscador-inicio"></div>
+        <p class="nota">Estimado para <span id="nota-autos">autos nuevos en Perú</span>. Gratis y sin registro.</p>
+      </div>
+      <div class="pagina">
+        <h2>Cuánto gastan los más vendidos</h2>
+        <p class="sub">Al mes, con 1,000 km mitad ciudad y mitad carretera. El más vendido de cada segmento entre los modelos de esta página, según la AAP.</p>
+        <ul id="vendidos" class="tarjetas"></ul>
+        <h2>Busca por marca</h2>
+        <div id="marcas" class="opciones"></div>
+      </div>
+    </section>
+
+    <section id="resultado" class="pagina" hidden>
+      <h1 id="titulo" tabindex="-1"></h1>
+      <p id="resumen" role="status"></p>
+      <div id="cuerpo">
+        <ul id="autos"></ul>
+        <section id="ajustes" aria-labelledby="ajustes-titulo">
+          <h2 id="ajustes-titulo">Ajústalo a tu recorrido</h2>
+          <div class="campo">
+            <label for="km">Kilómetros al mes</label>
+            <input id="km" type="number" inputmode="numeric" min="50" max="20000" step="50" value="1000">
+            <div class="opciones" data-campo="km" role="group" aria-label="Recorridos frecuentes">
+              <button type="button" value="500">500</button><button type="button" value="1000">1,000</button><button type="button" value="1500">1,500</button><button type="button" value="2000">2,000</button>
+            </div>
+          </div>
+          <div class="campo">
+            <span id="ruta">Por dónde manejas</span>
+            <div class="opciones" data-campo="city" role="group" aria-labelledby="ruta">
+              <button type="button" value="80">Más ciudad</button><button type="button" value="50">Mitad y mitad</button><button type="button" value="20">Más carretera</button>
+            </div>
+          </div>
+          <div class="campo" id="campo-gasolina"><label for="gasolina">Gasolina, soles por galón</label><input id="gasolina" type="number" inputmode="decimal" min="1" max="100" step="0.1" aria-describedby="ayuda-gasolina"><small id="ayuda-gasolina"></small></div>
+          <div class="campo" id="campo-diesel"><label for="diesel">Diésel, soles por galón</label><input id="diesel" type="number" inputmode="decimal" min="1" max="100" step="0.1" aria-describedby="ayuda-diesel"><small id="ayuda-diesel"></small></div>
+        </section>
+      </div>
+      <section id="comparar" aria-labelledby="comparar-titulo">
+        <h2 id="comparar-titulo">Compáralo con otro auto</h2>
+        <div id="buscador-comparar"></div>
+        <div id="sugeridos" hidden><h3 id="sugeridos-titulo"></h3><ul class="tarjetas"></ul><small></small></div>
+      </section>
+      <p id="lleno" hidden>Ya comparas cuatro autos. Para agregar otro, quita uno.</p>
+    </section>
+
+    <div class="pagina">
+      <details>
+        <summary>Cómo lo calculamos</summary>
+        <p>Estimamos el consumo con la potencia, el tamaño, la caja, la tracción y el tipo de motor de cada auto, y ajustamos el cálculo con autos medidos por <a href="https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular">Inmetro, el organismo oficial de Brasil</a>. El margen es de <span id="margen">14</span> % hacia arriba o hacia abajo.</p>
+        <p>Usamos la misma vara para todos. Lo que declara una marca se muestra aparte y no entra en el cálculo.</p>
+        <p>El tráfico, la altura, la carga, el aire acondicionado y tu forma de manejar cambian el resultado. No calculamos eléctricos, híbridos enchufables ni vehículos a gas.</p>
+        <p id="precios"></p>
+      </details>
+      <details>
+        <summary>De dónde salen las fotos</summary>
+        <p>Son referenciales: la versión que elijas puede verse distinta. La mayoría viene de las webs de las marcas y sus concesionarios en Perú. Estas son de Wikimedia Commons, recortadas y casi todas con el fondo retirado:</p>
+        <ul id="creditos"></ul>
+      </details>
+    </div>
+  </main>
+  <footer>
+    <div class="pagina">
+      <p><strong>Consumo por modelo, un servicio de <a href="https://automotor.pe/">Automotor.pe</a></strong><br>Es un estimado referencial. No vendemos autos ni combustible.</p>
+      <p>AUTOMOTOR PERU S.A.C. · RUC 20615465012 · Lima, Perú<br><a href="https://automotor.pe/libro-de-reclamos/">Libro de Reclamaciones</a></p>
+    </div>
+  </footer>
+  <p id="hecho" role="status"></p>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

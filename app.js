@@ -1,0 +1,420 @@
+// Busca, elige y muestra; el cálculo está en motor.js.
+// Los autos y el recorrido van en la dirección, para compartir el resultado y para que funcione "Atrás".
+import { crearMotor } from './motor.js'
+
+const $ = (id) => document.getElementById(id)
+const soles = (value) => `S/\u00a0${value.toLocaleString('en-US')}`
+const MAX = 4
+const INICIAL = { km: '1000', city: '50', gasolina: '', diesel: '' }
+const estado = { autos: [], ...INICIAL }
+const lista = new Intl.ListFormat('es', { type: 'conjunction' })
+const unicos = (list) => [...new Set(list)]
+
+function nodo(tag, text, className) {
+  const element = document.createElement(tag)
+  if (text) element.textContent = text
+  if (className) element.className = className
+  return element
+}
+function boton(text, onClick, className) {
+  const element = nodo('button', text, className)
+  element.type = 'button'
+  if (onClick) element.addEventListener('click', onClick)
+  return element
+}
+function imagen(url) {
+  const box = nodo('span', '', 'foto')
+  if (url) {
+    const img = nodo('img')
+    img.src = url
+    img.alt = ''
+    img.loading = 'lazy'
+    box.append(img)
+  }
+  return box
+}
+const motor = fetch('datos.json').then((response) => {
+  if (!response.ok) throw new Error()
+  return response.json()
+}).then(crearMotor)
+const recorrido = () => ({ km: estado.km, city: estado.city, gasolina: estado.gasolina, diesel: estado.diesel })
+function fallo(text) {
+  $('error').textContent = text ?? ''
+  $('error').hidden = !text
+}
+
+// --- Buscador ---
+
+const EJEMPLOS = ['Hyundai Accent', 'Toyota Hilux', 'KIA Seltos', 'Mazda CX-30', 'Suzuki Swift', 'Nissan Kicks']
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// Escribe y borra ejemplos en el buscador vacío. Se detiene mientras la persona lo usa.
+function escribirEjemplos(input, demo) {
+  const word = nodo('strong')
+  if (quieto) demo.textContent = 'Ej.: Hyundai Accent, Toyota Hilux'
+  else demo.append('Busca ', word, nodo('i'))
+  let index = 0, length = 0, erasing = false, timer
+  const step = () => {
+    const text = EJEMPLOS[index]
+    length += erasing ? -1 : 1
+    word.textContent = text.slice(0, length)
+    let wait = erasing ? 45 : 95
+    if (!erasing && length === text.length) { erasing = true; wait = 1500 }
+    else if (erasing && !length) { erasing = false; index = (index + 1) % EJEMPLOS.length; wait = 350 }
+    timer = setTimeout(step, wait)
+  }
+  const revisar = () => {
+    const show = !input.value && document.activeElement !== input
+    demo.hidden = !show
+    clearTimeout(timer)
+    if (show && !quieto) timer = setTimeout(step, 600)
+  }
+  for (const event of ['focus', 'blur', 'input']) input.addEventListener(event, revisar)
+  revisar()
+  return revisar
+}
+
+function crearBuscador(root, { name, demo }) {
+  const form = nodo('form', '', 'buscador')
+  form.setAttribute('role', 'search')
+  const label = nodo('label', name, 'oculto')
+  const input = nodo('input')
+  const list = nodo('ul', '', 'encontrados')
+  input.id = `${root.id}-texto`
+  list.id = `${root.id}-lista`
+  label.htmlFor = input.id
+  Object.assign(input, { type: 'search', autocomplete: 'off', spellcheck: false, enterKeyHint: 'search', maxLength: 60, placeholder: demo ? '' : 'Marca o modelo' })
+  for (const [key, value] of Object.entries({ role: 'combobox', 'aria-expanded': 'false', 'aria-controls': list.id, 'aria-autocomplete': 'list' })) input.setAttribute(key, value)
+  list.setAttribute('role', 'listbox')
+  list.setAttribute('aria-label', 'Modelos encontrados')
+  list.hidden = true
+  const clear = boton('×', () => { escribir(''); input.focus() }, 'borrar')
+  clear.setAttribute('aria-label', 'Borrar búsqueda')
+  clear.hidden = true
+  const go = nodo('button', 'Buscar', 'principal')
+  form.append(label, input, clear, go, list)
+  root.append(form)
+  let revisar = () => {}
+  if (demo) {
+    const hint = nodo('span', '', 'demo')
+    hint.setAttribute('aria-hidden', 'true')
+    form.append(hint)
+    revisar = escribirEjemplos(input, hint)
+  }
+
+  let options = [], modelos = 0, active = -1, turn = 0, timer, pending = false
+  const abrir = (open) => { list.hidden = !open; input.setAttribute('aria-expanded', String(open)) }
+  function marcar(index) {
+    active = index
+    options.forEach(({ element }, i) => element.setAttribute('aria-selected', String(i === index)))
+    if (index < 0) input.removeAttribute('aria-activedescendant')
+    else {
+      input.setAttribute('aria-activedescendant', options[index].element.id)
+      options[index].element.scrollIntoView({ block: 'nearest' })
+    }
+  }
+  function elegir(item) {
+    escribir('')
+    input.blur()
+    agregar(item.id)
+  }
+  function fila(item) {
+    const element = nodo('li')
+    element.id = `${list.id}-${options.length}`
+    element.setAttribute('role', 'option')
+    element.setAttribute('aria-selected', 'false')
+    const names = nodo('span', '', 'nombre')
+    names.append(nodo('small', item.brand), nodo('strong', item.model))
+    const cost = nodo('span', '', 'gasto')
+    cost.append(nodo('small', item.versions > 1 ? 'Desde' : 'Unos'), nodo('b', soles(item.month)), nodo('small', 'al mes'))
+    element.append(imagen(item.photo), names, cost)
+    // Sin esto, el campo pierde el foco antes del clic.
+    element.addEventListener('mousedown', (event) => event.preventDefault())
+    element.addEventListener('click', () => elegir(item))
+    options.push({ element, item })
+    return element
+  }
+  const aviso = (text) => {
+    const element = nodo('li', text, 'aviso')
+    element.setAttribute('role', 'option')
+    element.setAttribute('aria-disabled', 'true')
+    element.setAttribute('aria-selected', 'false')
+    return element
+  }
+  async function buscar(choose) {
+    clearTimeout(timer)
+    const mine = ++turn
+    const q = input.value.trim()
+    try {
+      const found = (await motor).buscar({ q, ...recorrido() })
+      if (mine !== turn) return
+      pending = false
+      options = []
+      modelos = found.models.length
+      list.replaceChildren(...found.models.map(fila))
+      if (!found.models.length) list.append(aviso(`No encontramos “${q}”. Prueba con otra marca o modelo.`))
+      if (found.rivals) {
+        const title = nodo('li', `Rivales del ${found.rivals.of}`, 'grupo')
+        title.setAttribute('role', 'presentation')
+        list.append(title, ...found.rivals.items.map(fila))
+      }
+    } catch {
+      if (mine !== turn) return
+      options = []
+      list.replaceChildren(aviso('No pudimos buscar. Inténtalo otra vez.'))
+    }
+    list.scrollTop = 0
+    marcar(-1)
+    abrir(true)
+    if (choose && options.length && modelos === 1) elegir(options[0].item)
+  }
+  function escribir(text) {
+    input.value = text
+    clear.hidden = !text
+    clearTimeout(timer)
+    turn++
+    options = []
+    marcar(-1)
+    abrir(false)
+    revisar()
+  }
+  input.addEventListener('input', () => {
+    clear.hidden = !input.value
+    clearTimeout(timer)
+    turn++
+    if (input.value.trim().length < 2) { options = []; pending = false; marcar(-1); return abrir(false) }
+    pending = true
+    timer = setTimeout(buscar, 160)
+  })
+  input.addEventListener('focus', () => { if (input.value.trim().length >= 2 && list.children.length) abrir(true) })
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') return abrir(false)
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key) || !options.length) return
+    event.preventDefault()
+    abrir(true)
+    const step = event.key === 'ArrowDown' ? 1 : -1
+    marcar(active < 0 && step < 0 ? options.length - 1 : (active + step + options.length) % options.length)
+  })
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    if (input.value.trim().length < 2) return input.focus()
+    if (pending || !options.length) return buscar(true)
+    if (active >= 0) return elegir(options[active].item)
+    if (modelos === 1) return elegir(options[0].item)
+    abrir(true)
+  })
+  document.addEventListener('pointerdown', (event) => { if (!form.contains(event.target)) abrir(false) })
+  form.addEventListener('focusout', (event) => { if (event.relatedTarget && !form.contains(event.relatedTarget)) abrir(false) })
+  return { limpiar: () => escribir(''), buscar: (text) => { escribir(text); clear.hidden = false; input.focus(); buscar() } }
+}
+
+const portada = crearBuscador($('buscador-inicio'), { name: 'Busca un auto por marca o modelo', demo: true })
+const otro = crearBuscador($('buscador-comparar'), { name: 'Busca otro auto para comparar', demo: false })
+
+// --- Tarjetas de modelos (más vendidos y rivales) ---
+
+function tarjeta({ photo, top, name, detail, month, id }) {
+  const item = nodo('li')
+  const button = boton('', () => agregar(id))
+  const cost = nodo('b', soles(month))
+  cost.append(nodo('span', ' al mes'))
+  button.append(imagen(photo), nodo('small', top), nodo('strong', name), cost, nodo('small', detail))
+  item.append(button)
+  return item
+}
+
+// --- Resultado ---
+
+function pintarAuto(car, index, top, total) {
+  const item = nodo('li', '', `tono-${index}`)
+  const head = nodo('div', '', 'auto')
+  const title = nodo('div')
+  title.append(nodo('h2', car.name))
+  if (car.versions.length > 1) {
+    const select = nodo('select')
+    select.setAttribute('aria-label', `Versión del ${car.name}`)
+    for (const { id, version } of car.versions) {
+      const option = new Option(version, id, false, id === car.id)
+      // La misma versión no puede estar dos veces en la comparación.
+      option.disabled = id !== car.id && estado.autos.includes(id)
+      select.append(option)
+    }
+    select.addEventListener('change', () => {
+      estado.autos = estado.autos.map((id) => (id === car.id ? select.value : id))
+      cambiar({ enfocar: `select[data-lugar="${index}"]` })
+    })
+    select.dataset.lugar = index
+    title.append(select)
+  } else title.append(nodo('small', car.version))
+  head.append(imagen(car.photo), title)
+
+  const amount = nodo('p', soles(car.month), 'monto')
+  amount.append(nodo('span', ' al mes'))
+  item.append(head, nodo('p', 'Gastarías unos', 'antes'), amount)
+  if (total > 1) {
+    const bar = nodo('progress')
+    bar.max = top
+    bar.value = car.month
+    bar.setAttribute('aria-hidden', 'true')
+    item.append(bar)
+  }
+  const facts = nodo('dl')
+  const fact = (name, value) => { const row = nodo('div'); row.append(nodo('dt', name), nodo('dd', value)); facts.append(row) }
+  fact('Al año', `Unos ${soles(car.year)}`)
+  fact('Margen del estimado, al mes', `Entre ${soles(car.monthLow)} y ${soles(car.monthHigh)}`)
+  fact('Rinde', `Unos ${car.kmPerGallon} km por galón de ${car.fuel === 'diesel' ? 'diésel' : 'gasolina'}`)
+  if (car.declared) fact('Declara la marca', `${car.declared.city} km por galón en ciudad y ${car.declared.highway} en carretera`)
+  item.append(facts)
+  if (total > 1) {
+    const remove = boton('Quitar', () => { estado.autos = estado.autos.filter((id) => id !== car.id); cambiar({ enfocar: '#titulo' }) }, 'enlace')
+    remove.setAttribute('aria-label', `Quitar ${car.name} ${car.version}`)
+    item.append(remove)
+  }
+  return item
+}
+
+function pintarPrecios({ reference: ref, margin }) {
+  const range = ({ min, max }) => `${min.toFixed(2)} a ${max.toFixed(2)}`
+  $('margen').textContent = margin
+  $('gasolina').placeholder = ref.gasolina.reference.toFixed(2)
+  $('diesel').placeholder = ref.diesel.reference.toFixed(2)
+  $('ayuda-gasolina').textContent = `En ${ref.place}, regular de ${range(ref.gasolina)} y premium de ${range(ref.premium)}`
+  $('ayuda-diesel').textContent = `En ${ref.place}, de ${range(ref.diesel)}`
+  const date = new Date(`${ref.date}T12:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })
+  $('precios').textContent = `Precio inicial: punto medio entre el grifo más barato y el más caro de ${ref.place} al ${date}. Fuente: ${ref.source}, citado por Infobae.`
+}
+
+function pintar(result) {
+  const { cars, suggestions } = result
+  const varios = cars.length > 1
+  pintarPrecios(result)
+  $('titulo').textContent = varios ? 'Cuál gasta menos' : 'Esto gastarías en combustible'
+  $('resumen').textContent = result.summary ?? ''
+  $('resumen').hidden = !result.summary
+  const top = Math.max(...cars.map((car) => car.month), 1)
+  $('autos').replaceChildren(...cars.map((car, index) => pintarAuto(car, index, top, cars.length)))
+  $('cuerpo').className = varios ? 'varios' : ''
+  // Solo se pide el precio del combustible que usan los autos elegidos.
+  $('campo-gasolina').hidden = !cars.some(({ fuel }) => fuel === 'gasolina')
+  $('campo-diesel').hidden = !cars.some(({ fuel }) => fuel === 'diesel')
+  $('comparar').hidden = cars.length >= MAX
+  $('lleno').hidden = cars.length < MAX
+  $('sugeridos').hidden = !suggestions
+  if (suggestions) {
+    $('sugeridos-titulo').textContent = `Rivales del ${suggestions.base}`
+    $('sugeridos').querySelector('ul').replaceChildren(...suggestions.cars.map((car) => tarjeta({ ...car, top: 'Agregar', detail: car.version })))
+    $('sugeridos').querySelector(':scope > small').textContent = `Segmento ${suggestions.segment}. Primero los más parecidos y más vendidos en Perú, según la AAP.`
+  }
+  const text = `${lista.format(cars.map((car) => `${car.name}: unos ${soles(car.month)} al mes`))} en combustible, con ${result.km.toLocaleString('en-US')} km al mes.`
+  $('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${text} Míralo aquí: ${location.href}`)}`
+}
+
+function marcarOpciones() {
+  for (const group of document.querySelectorAll('[data-campo]')) for (const button of group.children) button.setAttribute('aria-pressed', String(estado[group.dataset.campo] === button.value))
+}
+
+function direccion() {
+  const params = new URLSearchParams(Object.entries(recorrido()).filter(([key, value]) => value && value !== INICIAL[key]))
+  if (!estado.autos.length) return location.pathname
+  const extra = params.toString()
+  return `?autos=${estado.autos.join(',')}${extra ? `&${extra}` : ''}`
+}
+function leerDireccion() {
+  const params = new URLSearchParams(location.search)
+  estado.autos = unicos((params.get('autos') ?? '').split(',').filter(Boolean)).slice(0, MAX)
+  for (const key of Object.keys(INICIAL)) estado[key] = params.get(key) ?? INICIAL[key]
+  for (const key of ['km', 'gasolina', 'diesel']) $(key).value = estado[key]
+}
+
+let turno = 0
+async function mostrar({ enfocar } = {}) {
+  const mio = ++turno
+  marcarOpciones()
+  try {
+    if (!estado.autos.length) return ver(false)
+    const result = (await motor).calcular({ ...recorrido(), autos: estado.autos.join(',') })
+    if (mio !== turno) return
+    // Un enlace viejo puede traer versiones que ya no están.
+    estado.autos = result.cars.map(({ id }) => id)
+    if (!estado.autos.length) { history.replaceState(null, '', location.pathname); return ver(false) }
+    pintar(result)
+    ver(true)
+    if (enfocar) document.querySelector(enfocar)?.focus({ preventScroll: true })
+    fallo()
+  } catch {
+    if (mio === turno) fallo('No pudimos calcular. Revisa tu conexión y recarga la página.')
+  }
+}
+function ver(resultado) {
+  fallo()
+  $('inicio').hidden = resultado
+  $('resultado').hidden = !resultado
+  $('barra').hidden = !resultado
+}
+function cambiar(options) {
+  history.pushState(null, '', direccion())
+  return mostrar(options)
+}
+
+let avisoTimer
+function avisar(text) {
+  $('hecho').textContent = text
+  clearTimeout(avisoTimer)
+  avisoTimer = setTimeout(() => { $('hecho').textContent = '' }, 3000)
+}
+async function agregar(id) {
+  if (estado.autos.includes(id)) return avisar('Ese auto ya está en tu comparación.')
+  if (estado.autos.length >= MAX) return
+  estado.autos.push(id)
+  await cambiar({ enfocar: '#titulo' })
+  scrollTo(0, 0)
+}
+function irAlInicio() {
+  estado.autos = []
+  otro.limpiar()
+  portada.limpiar()
+  cambiar()
+  scrollTo(0, 0)
+}
+
+$('nueva').addEventListener('click', () => { irAlInicio(); $('buscador-inicio-texto').focus() })
+document.querySelector('[data-inicio]').addEventListener('click', (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  irAlInicio()
+})
+$('copiar').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(location.href); avisar('Enlace copiado.') } catch { avisar('No pudimos copiarlo. Copia la dirección del navegador.') }
+})
+addEventListener('popstate', () => { leerDireccion(); mostrar() })
+
+let pausa
+const ajustar = () => { history.replaceState(null, '', direccion()); mostrar() }
+for (const id of ['km', 'gasolina', 'diesel']) $(id).addEventListener('input', () => { estado[id] = $(id).value; clearTimeout(pausa); pausa = setTimeout(ajustar, 250) })
+for (const group of document.querySelectorAll('[data-campo]')) group.addEventListener('click', ({ target }) => {
+  if (target.tagName !== 'BUTTON') return
+  estado[group.dataset.campo] = target.value
+  if (group.dataset.campo === 'km') $('km').value = target.value
+  ajustar()
+})
+
+leerDireccion()
+mostrar()
+motor.then((listo) => {
+  const { brands, models, top, credits } = listo.inicio()
+  // La nota de precios se ve también en el inicio.
+  if (!estado.autos.length) pintarPrecios(listo.calcular())
+  $('nota-autos').textContent = `${models} modelos nuevos de ${brands.length} marcas en Perú`
+  $('vendidos').replaceChildren(...top.map((car) => tarjeta({ ...car, top: car.segment, name: `${car.brand} ${car.model}`, detail: car.versions > 1 ? `La que menos gasta de ${car.versions} versiones` : 'Una versión' })))
+  $('marcas').replaceChildren(...brands.map((brand) => boton(brand, () => { scrollTo(0, 0); portada.buscar(brand) })))
+  $('creditos').replaceChildren(...credits.map(({ auto, autor, licencia, url }) => {
+    const item = nodo('li', `${auto}: ${autor}, ${licencia}. `)
+    const link = nodo('a', 'Ver original')
+    link.href = url
+    item.append(link)
+    return item
+  }))
+}).catch(() => {
+  for (const part of $('vendidos').parentElement.children) part.hidden = true
+  fallo('No pudimos cargar los autos. Revisa tu conexión y recarga la página.')
+})

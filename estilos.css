@@ -115,7 +115,7 @@ html { scroll-padding-bottom: 90px; }
 #cuerpo.varios { grid-template-columns: minmax(0, 1fr); }
 #autos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px 24px; margin: 0; padding: 0; list-style: none; }
 #autos > li { display: grid; align-content: start; min-width: 0; }
-.varios #autos > li { grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; padding-top: 14px; border-top: 4px solid var(--tono); }
+.varios #autos > li { grid-row: span 7; grid-template-rows: subgrid; row-gap: 0; padding-top: 14px; border-top: 4px solid var(--tono); }
 .auto { display: grid; gap: 12px; align-content: start; }
 .auto > div { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .auto .foto { height: 220px; border-radius: 18px; background: var(--wash); padding: 16px; }
@@ -125,6 +125,7 @@ html { scroll-padding-bottom: 90px; }
 .antes { margin: 18px 0 0; color: var(--soft); }
 .monto { margin: 0; font-size: clamp(44px, 7vw, 64px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .monto span { font-size: 18px; font-weight: 500; letter-spacing: 0; }
+.rango { margin: 4px 0 0; color: var(--soft); font-size: 15px; font-variant-numeric: tabular-nums; }
 .varios .monto { font-size: 38px; }
 .varios .monto span { font-size: 16px; }
 progress { width: 100%; height: 8px; margin: 12px 0 0; border: 0; border-radius: 99px; background: var(--wash); appearance: none; overflow: hidden; }

@@ -1,4 +1,4 @@
-import { condiciones, efecto, precioUsado } from './motor.js?v=635c0220c2'
+import { base, efecto } from './motor.js?v=4647afe167'
 
 // Arma el PDF del resultado en el navegador; nada sale de la computadora de la persona.
 // jsPDF (licencia MIT) pesa unos 400 KB, así que se carga recién al pedir el PDF.
@@ -32,11 +32,11 @@ async function imagen(url, width) {
 
 const soles = (value) => `S/ ${value.toLocaleString('en-US')}`
 export const rango = ([low, high]) => (low === high ? `${low}` : `${low} a ${high}`)
-export const tanque = ({ tank }) => `Unos ${tank.gallons.toFixed(1)} galones, alcanza para unos ${tank.km.toLocaleString('en-US')} km`
-export const peso = ({ weight, weightEstimated }) => `${weightEstimated ? 'Unos ' : ''}${(weightEstimated ? Math.round(weight / 10) * 10 : weight).toLocaleString('en-US')} kg${weightEstimated ? ', estimado' : ''}`
+export const tanque = ({ tank }) => `${tank.gallons.toFixed(1)} galones, rinde ${tank.km.toLocaleString('en-US')} km`
+export const peso = ({ weight, weightEstimated }) => `${(weightEstimated ? Math.round(weight / 10) * 10 : weight).toLocaleString('en-US')} kg${weightEstimated ? ' (estimado)' : ''}`
 
 export async function crearPdf(result, link) {
-  const { cars, prices, reference, summary, margin } = result
+  const { cars, prices, reference, summary } = result
   const [JsPDF, logo, ...fotos] = await Promise.all([cargar(), imagen('marca/consumo-compacto.svg', 900), ...cars.map((car) => imagen(car.photo, 560))])
   const pdf = new JsPDF({ unit: 'mm', format: 'a4' })
   const texto = (value, x, y, { size = 10, color = TINTA, bold = false, ...options } = {}) => {
@@ -57,8 +57,8 @@ export async function crearPdf(result, link) {
   pdf.addImage(logo.data, 'JPEG', IZQ, 14, 34, 34 * logo.ratio)
   texto(hoy, DER, 19, { color: SUAVE, align: 'right' })
   raya(30)
-  let y = parrafo(cars.length > 1 ? 'Cuál gasta menos en combustible' : 'Esto gastarías en combustible', IZQ, 41, ANCHO, { size: 20, bold: true })
-  y = parrafo(`Calculado con ${condiciones(result)}. ${precioUsado(result)}.`, IZQ, y, ANCHO, { size: 11, color: SUAVE })
+  let y = parrafo(cars.length > 1 ? 'Comparativo de gasto en combustible' : 'Gasto en combustible', IZQ, 41, ANCHO, { size: 20, bold: true })
+  y = parrafo(base(result), IZQ, y, ANCHO, { size: 11, color: SUAVE })
   if (summary) y = parrafo(summary, IZQ, y + 3, ANCHO, { size: 12, bold: true })
   y += 2
 
@@ -70,14 +70,14 @@ export async function crearPdf(result, link) {
     pdf.addImage(data, 'JPEG', IZQ + (44 - wide) / 2, y + 4 + (27 - wide * ratio) / 2, wide, wide * ratio)
     const x = IZQ + 50
     let line = parrafo(car.name, x, y + 9, 78, { size: 14, bold: true })
-    line = parrafo(`${car.engine}. Peso: ${peso(car).replace('Unos', 'unos')}`, x, line, 78, { size: 11, color: SUAVE }) + 1.5
-    line = parrafo(`Al mes, entre ${soles(car.monthLow)} y ${soles(car.monthHigh)}`, x, line, 80)
-    line = parrafo(`Rinde unos ${car.kmPerGallon} km por galón de ${car.fuel === 'diesel' ? 'diésel' : 'gasolina'}`, x, line, 80)
-    if (car.tank) line = parrafo(`Tanque lleno: ${soles(car.tank.cost)}, para unos ${car.tank.km.toLocaleString('en-US')} km`, x, line, 80)
-    if (car.premium) line = parrafo(`Con gasolina premium: ${soles(car.premium)} al mes`, x, line, 80)
+    line = parrafo(`${car.engine}. Peso: ${peso(car)}`, x, line, 78, { size: 11, color: SUAVE }) + 1.5
+    line = parrafo(`Rango mensual: ${soles(car.monthLow)} a ${soles(car.monthHigh)}`, x, line, 93)
+    line = parrafo(`Rendimiento: ${car.kmPerGallon} km por galón`, x, line, 93)
+    if (car.tank) line = parrafo(`Tanque lleno: ${soles(car.tank.cost)} (${tanque(car)})`, x, line, 93)
+    if (car.premium) line = parrafo(`Gasto mensual con premium: ${soles(car.premium)}`, x, line, 93)
     const cambio = efecto(result, car)
-    if (cambio) line = parrafo(`${cambio[1]} por estas condiciones`, x, line, 80)
-    if (car.declared) line = parrafo(`La marca declara ${rango(car.declared.city)} km por galón en ciudad y ${rango(car.declared.highway)} en carretera`, x, line, 80, { color: SUAVE })
+    if (cambio) line = parrafo(`${cambio[0]}: ${cambio[1]}`, x, line, 93)
+    if (car.declared) line = parrafo(`Según la marca: ciudad ${rango(car.declared.city)}, carretera ${rango(car.declared.highway)} km por galón`, x, line, 93, { color: SUAVE })
     texto(soles(car.month), DER, y + 11, { size: 22, bold: true, align: 'right' })
     texto('al mes', DER, y + 16.5, { color: SUAVE, align: 'right' })
     texto(`${soles(car.year)} al año`, DER, y + 24, { size: 12, bold: true, align: 'right' })
@@ -90,7 +90,7 @@ export async function crearPdf(result, link) {
   raya(y)
 
   const fecha = new Date(`${reference.date}T12:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })
-  const pie = `Es un estimado referencial, con un margen de ${margin} % hacia arriba o hacia abajo. El tráfico, la altura y tu forma de manejar también cambian el resultado. Precio promedio de los grifos ${reference.place === 'Perú' ? 'del Perú' : `de ${reference.place}`} al ${fecha}. Fuente: ${reference.source}.`
+  const pie = `Valores referenciales. El tráfico, la altura y la forma de manejar cambian el resultado. Precio promedio de los grifos ${reference.place === 'Perú' ? 'del Perú' : `de ${reference.place}`} al ${fecha}. Fuente: ${reference.source}.`
   const abajo = Math.max(268, y + 6)
   parrafo(pie, IZQ, abajo, ANCHO, { size: 9, color: SUAVE })
   pdf.setFont('helvetica', 'bold').setFontSize(10).setTextColor('#1d4f91').textWithLink('Ver y ajustar este cálculo en la página', IZQ, abajo + 13, { url: link })

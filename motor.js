@@ -105,11 +105,11 @@ function summarize(cars, margin) {
   const [first, second] = known
   if (!gastaMenos(first, second, margin)) {
     return !gastaMenos(first, known.at(-1), margin)
-      ? 'Gastarían casi lo mismo: la diferencia es menor que el margen del estimado.'
-      : 'Los de menor gasto quedan muy parejos: su diferencia es menor que el margen del estimado.'
+      ? 'Gasto similar: la diferencia está dentro del margen del estimado.'
+      : 'Los de menor gasto son similares: su diferencia está dentro del margen del estimado.'
   }
   const name = known.some((car) => car !== first && car.name === first.name) ? `${first.name} ${first.engine}` : first.name
-  return `El ${name} es el que menos gastaría: unos S/ ${(second.year - first.year).toLocaleString('en-US')} menos al año que el siguiente.`
+  return `El ${name} es el de menor gasto: S/ ${(second.year - first.year).toLocaleString('en-US')} menos al año que el siguiente.`
 }
 
 /** Con qué se calculó, en una frase: siempre se muestra junto al resultado. */
@@ -124,12 +124,15 @@ export function precioUsado({ cars, prices }) {
   return `Precio por galón: ${usados.join(' y ')}`
 }
 
+/** Todo lo que respalda las cifras, dicho una sola vez: condiciones, precio y margen. */
+export const base = (result) => `Valores estimados para ${condiciones(result)}. ${precioUsado(result)}. Margen de ±${result.margin} %.`
+
 /** Cuánto cambia el gasto de un auto por esas condiciones, o nada si son las iniciales: [por qué, cuánto]. */
 export function efecto({ aire, personas, carga }, { extra }) {
   if (!aire && personas === PERSONAS && !carga) return null
   const causas = [aire && 'aire', personas !== PERSONAS && (personas === 1 ? '1 persona' : `${personas} personas`), carga && `${carga} kg`].filter(Boolean)
   const nombre = causas.length > 1 ? `${causas.slice(0, -1).join(', ')} y ${causas.at(-1)}` : causas[0]
-  return [`Por ${nombre}`, `${extra ? `Unos S/\u00a0${Math.abs(extra)} ${extra > 0 ? 'más' : 'menos'}` : 'Casi lo mismo'} al mes`]
+  return [`${extra < 0 ? 'Ahorro' : 'Adicional'} por ${nombre}`, `S/\u00a0${Math.abs(extra)} al mes`]
 }
 
 /** Prepara lo que hizo src/publicar.js y devuelve lo que usa la página. */

@@ -1,7 +1,7 @@
 // Busca, elige y muestra; el cálculo está en motor.js.
 // Los autos y el recorrido van en la dirección, para compartir el resultado y para que funcione "Atrás".
-import { condiciones, crearMotor } from './motor.js'
-import { crearPdf, peso, rango } from './pdf.js'
+import { condiciones, crearMotor, efecto } from './motor.js?v=6aeb71c99b'
+import { crearPdf, peso, rango } from './pdf.js?v=6aeb71c99b'
 
 const $ = (id) => document.getElementById(id)
 const soles = (value) => `S/\u00a0${value.toLocaleString('en-US')}`
@@ -36,7 +36,7 @@ function imagen(url) {
   }
   return box
 }
-const motor = fetch('datos.json').then((response) => {
+const motor = fetch('datos.json?v=6aeb71c99b').then((response) => {
   if (!response.ok) throw new Error()
   return response.json()
 }).then(crearMotor)
@@ -231,7 +231,7 @@ function tarjeta({ photo, top, name, detail, month, id }) {
 
 // --- Resultado ---
 
-function pintarAuto(car, index, top, total) {
+function pintarAuto(car, index, top, total, result) {
   const item = nodo('li', '', `tono-${index}`)
   const head = nodo('div', '', 'auto')
   const title = nodo('div')
@@ -266,6 +266,8 @@ function pintarAuto(car, index, top, total) {
   }
   const facts = nodo('dl')
   const fact = (name, value) => { const row = nodo('div'); row.append(nodo('dt', name), nodo('dd', value)); facts.append(row) }
+  const cambio = efecto(result, car)
+  if (cambio) fact(...cambio)
   fact('Al año', `Unos ${soles(car.year)}`)
   fact('Margen del estimado, al mes', `Entre ${soles(car.monthLow)} y ${soles(car.monthHigh)}`)
   fact('Rinde', `Unos ${car.kmPerGallon} km por galón de ${car.fuel === 'diesel' ? 'diésel' : 'gasolina'}`)
@@ -301,7 +303,7 @@ function pintar(result) {
   $('resumen').textContent = result.summary ?? ''
   $('resumen').hidden = !result.summary
   const top = Math.max(...cars.map((car) => car.month), 1)
-  $('autos').replaceChildren(...cars.map((car, index) => pintarAuto(car, index, top, cars.length)))
+  $('autos').replaceChildren(...cars.map((car, index) => pintarAuto(car, index, top, cars.length, result)))
   $('cuerpo').className = varios ? 'varios' : ''
   // Solo se pide el precio del combustible que usan los autos elegidos.
   $('campo-gasolina').hidden = !cars.some(({ fuel }) => fuel === 'gasolina')

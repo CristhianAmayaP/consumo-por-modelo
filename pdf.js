@@ -1,4 +1,4 @@
-import { condiciones } from './motor.js'
+import { condiciones, efecto } from './motor.js?v=6aeb71c99b'
 
 // Arma el PDF del resultado en el navegador; nada sale de la computadora de la persona.
 // jsPDF (licencia MIT) pesa unos 400 KB, así que se carga recién al pedir el PDF.
@@ -70,10 +70,11 @@ export async function crearPdf(result, link) {
     pdf.addImage(data, 'JPEG', IZQ + (44 - wide) / 2, y + 4 + (27 - wide * ratio) / 2, wide, wide * ratio)
     const x = IZQ + 50
     let line = parrafo(car.name, x, y + 9, 78, { size: 14, bold: true })
-    line = parrafo(car.engine, x, line, 78, { size: 11, color: SUAVE }) + 1.5
+    line = parrafo(`${car.engine}. Peso: ${peso(car).replace('Unos', 'unos')}`, x, line, 78, { size: 11, color: SUAVE }) + 1.5
     line = parrafo(`Al mes, entre ${soles(car.monthLow)} y ${soles(car.monthHigh)}`, x, line, 80)
     line = parrafo(`Rinde unos ${car.kmPerGallon} km por galón de ${car.fuel === 'diesel' ? 'diésel' : 'gasolina'}`, x, line, 80)
-    line = parrafo(`Peso: ${peso(car).replace('Unos', 'unos')}`, x, line, 80)
+    const cambio = efecto(result, car)
+    if (cambio) line = parrafo(`${cambio[1]} por estas condiciones`, x, line, 80)
     if (car.declared) line = parrafo(`La marca declara ${rango(car.declared.city)} km por galón en ciudad y ${rango(car.declared.highway)} en carretera`, x, line, 80, { color: SUAVE })
     texto(soles(car.month), DER, y + 11, { size: 22, bold: true, align: 'right' })
     texto('al mes', DER, y + 16.5, { color: SUAVE, align: 'right' })
@@ -89,9 +90,10 @@ export async function crearPdf(result, link) {
   const fecha = new Date(`${reference.date}T12:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })
   const propio = cars.some(({ fuel }) => prices[fuel] !== reference[fuel].reference)
   const pie = `Es un estimado referencial, con un margen de ${margin} % hacia arriba o hacia abajo. El tráfico, la altura y tu forma de manejar también cambian el resultado. ${propio ? 'Los precios del combustible son los que se escribieron en la página.' : `Precios de ${reference.place} al ${fecha}. Fuente: ${reference.source}.`}`
-  parrafo(pie, IZQ, 268, ANCHO, { size: 9, color: SUAVE })
-  pdf.setFont('helvetica', 'bold').setFontSize(10).setTextColor('#1d4f91').textWithLink('Ver y ajustar este cálculo en la página', IZQ, 281, { url: link })
-  texto('Automotor.pe', DER, 281, { color: SUAVE, align: 'right' })
+  const abajo = Math.max(268, y + 6)
+  parrafo(pie, IZQ, abajo, ANCHO, { size: 9, color: SUAVE })
+  pdf.setFont('helvetica', 'bold').setFontSize(10).setTextColor('#1d4f91').textWithLink('Ver y ajustar este cálculo en la página', IZQ, abajo + 13, { url: link })
+  texto('Automotor.pe', DER, abajo + 13, { color: SUAVE, align: 'right' })
   const name = cars.map((car) => car.name).join(' ').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 80).replace(/-$/, '')
   pdf.save(`consumo-${name}.pdf`)
 }

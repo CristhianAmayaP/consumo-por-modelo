@@ -65,6 +65,7 @@ export function fuelCosts(cars, params, { precios, margen: margin }) {
   const personas = Math.round(clamp(params.personas, 1, 7, PERSONAS))
   const carga = Math.round(clamp(params.carga, 0, 500, 0))
   const results = cars.map((car) => {
+    const base = km * (cityShare / car.ciudad + (1 - cityShare) / car.carretera)
     const menos = aire ? AIRE[car.hibrido ? 'hibrido' : car.combustible] : { ciudad: 0, carretera: 0 }
     const extra = 1 + (POR_PESO * ((personas - PERSONAS) * KILOS_PERSONA + carga)) / car.peso
     const liters = km * extra * (cityShare / (car.ciudad * (1 - menos.ciudad)) + (1 - cityShare) / (car.carretera * (1 - menos.carretera)))
@@ -77,6 +78,8 @@ export function fuelCosts(cars, params, { precios, margen: margin }) {
       weight: car.peso,
       weightEstimated: Boolean(car.pesoEstimado),
       kmPerGallon: Math.round((km / liters) * LITERS_PER_GALLON),
+      // Lo que suman (o restan) al mes el aire, las personas y la carga.
+      extra: Math.round(((liters - base) / LITERS_PER_GALLON) * prices[car.combustible]),
       month: round(cost, 10),
       monthLow: round(cost * (1 - margin), 10),
       monthHigh: round(cost * (1 + margin), 10),
@@ -105,6 +108,14 @@ function summarize(cars, margin) {
 export function condiciones({ km, city, aire, personas, carga }) {
   const ruta = city === 50 ? 'mitad ciudad y mitad carretera' : `${city} % en ciudad y ${100 - city} % en carretera`
   return `${km.toLocaleString('en-US')} km al mes, ${ruta}, ${aire ? 'con' : 'sin'} aire acondicionado, ${personas === 1 ? '1 persona' : `${personas} personas`} y ${carga ? `${carga} kg de carga` : 'sin carga'}`
+}
+
+/** Cuánto cambia el gasto de un auto por esas condiciones, o nada si son las iniciales: [por qué, cuánto]. */
+export function efecto({ aire, personas, carga }, { extra }) {
+  if (!aire && personas === PERSONAS && !carga) return null
+  const causas = [aire && 'aire', personas !== PERSONAS && (personas === 1 ? '1 persona' : `${personas} personas`), carga && `${carga} kg`].filter(Boolean)
+  const nombre = causas.length > 1 ? `${causas.slice(0, -1).join(', ')} y ${causas.at(-1)}` : causas[0]
+  return [`Por ${nombre}`, `${extra ? `Unos S/\u00a0${Math.abs(extra)} ${extra > 0 ? 'más' : 'menos'}` : 'Casi lo mismo'} al mes`]
 }
 
 /** Prepara lo que hizo src/publicar.js y devuelve lo que usa la página. */

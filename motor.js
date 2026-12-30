@@ -157,6 +157,13 @@ export function efecto({ aire, personas, carga }, { extra }) {
   return [`${extra < 0 ? 'Ahorro' : 'Incluido'} por ${nombre}`, `S/\u00a0${Math.abs(extra)} al mes`]
 }
 
+/** Cuánto más gasta un auto al mes que el de menor cifra. Solo dice "Menor gasto" si la diferencia supera el margen. */
+export function diferencia({ cars, verdict }, car) {
+  const mas = car.month - Math.min(...cars.map(({ month }) => month))
+  if (mas) return `S/\u00a0${mas.toLocaleString('en-US')} más`
+  return car.id === verdict.winner ? 'Menor gasto' : 'Menor cifra'
+}
+
 /** Prepara lo que hizo src/publicar.js y devuelve lo que usa la página. */
 export function crearMotor(datos) {
   const modelos = datos.modelos.map((modelo) => ({ ...modelo, motores: [] }))

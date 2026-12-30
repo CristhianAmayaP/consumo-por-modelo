@@ -1,7 +1,7 @@
 // Busca, elige y muestra; el cálculo está en motor.js.
 // Los autos y el recorrido van en la dirección, para compartir el resultado y para que funcione "Atrás".
-import { base, crearMotor, efecto, precioPropio, resumenCorto } from './motor.js?v=97b0d04e47'
-import { crearPdf, peso, rango, tanque } from './pdf.js?v=97b0d04e47'
+import { base, crearMotor, diferencia, efecto, precioPropio, resumenCorto } from './motor.js?v=2dae7c947f'
+import { crearPdf, peso, rango, tanque } from './pdf.js?v=2dae7c947f'
 
 const $ = (id) => document.getElementById(id)
 const soles = (value) => `S/\u00a0${value.toLocaleString('en-US')}`
@@ -45,7 +45,7 @@ const leer = async (url, options) => {
 const preciosDeHoy = leer('precios.json', { cache: 'no-cache' })
   .then((precios) => (['gasolina', 'diesel'].every((fuel) => precios[fuel]?.reference > 1 && precios[fuel].reference < 100) ? precios : null))
   .catch(() => null)
-const motor = Promise.all([leer('datos.json?v=97b0d04e47'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
+const motor = Promise.all([leer('datos.json?v=2dae7c947f'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
 const recorrido = () => Object.fromEntries(Object.keys(INICIAL).map((key) => [key, estado[key]]))
 function fallo(text) {
   $('error').textContent = text ?? ''
@@ -358,14 +358,8 @@ function pintarTabla(result) {
     if (className) element.className = className
     body.append(element)
   }
-  const top = Math.max(...cars.map(({ month }) => month), 1)
-  row('Gasto al mes', cars.map((car) => {
-    const bar = nodo('span', '', car.id === verdict.winner ? 'columna gana' : 'columna')
-    const fill = nodo('i')
-    fill.style.height = `${(car.month / top) * 100}%`
-    bar.append(fill)
-    return [bar, nodo('b', soles(car.month))]
-  }), 'mes')
+  // La diferencia en soles se entiende de inmediato; con gastos parecidos, unas barras se verían iguales.
+  row('Gasto al mes', cars.map((car) => [nodo('b', soles(car.month)), nodo('span', diferencia(result, car), car.id === verdict.winner ? 'diferencia gana' : 'diferencia')]), 'mes')
   row('Tanque lleno', cars.map(({ tank }) => (tank ? [nodo('b', soles(tank.cost)), nodo('small', `${tank.gallons.toFixed(1)} gl`), nodo('small', `rinde ${tank.km.toLocaleString('en-US')} km`)] : [nodo('small', 'Sin dato')])), 'lleno')
   row('Gasto al año', cars.map((car) => soles(car.year)))
   row('Rendimiento', cars.map((car) => `${car.kmPerGallon} km/gl`))

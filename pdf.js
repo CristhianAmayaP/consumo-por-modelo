@@ -1,4 +1,4 @@
-import { base, efecto } from './motor.js?v=97b0d04e47'
+import { base, diferencia, efecto } from './motor.js?v=2dae7c947f'
 
 // Arma el PDF del resultado en el navegador; nada sale de la computadora de la persona.
 // jsPDF (licencia MIT) pesa unos 400 KB, así que se carga recién al pedir el PDF.
@@ -61,7 +61,6 @@ export async function crearPdf(result, link) {
   if (summary) y = parrafo(summary, IZQ, y + 3, ANCHO, { size: 12, bold: true })
   y += 2
 
-  const top = Math.max(...cars.map(({ month }) => month))
   cars.forEach((car, index) => {
     raya(y)
     const { data, ratio } = fotos[index]
@@ -80,11 +79,8 @@ export async function crearPdf(result, link) {
     texto(soles(car.month), DER, y + 11, { size: 22, bold: true, align: 'right' })
     texto('al mes', DER, y + 16.5, { color: SUAVE, align: 'right' })
     texto(`${soles(car.year)} al año`, DER, y + 24, { size: 12, bold: true, align: 'right' })
+    if (cars.length > 1) texto(`${diferencia(result, car)}${car.month > Math.min(...cars.map(({ month }) => month)) ? ' al mes' : ''}`, DER, y + 30, { color: car.id === result.verdict.winner ? '#1d4f91' : SUAVE, bold: car.id === result.verdict.winner, align: 'right' })
     y = Math.max(y + 34, line + 1)
-    if (cars.length > 1) {
-      pdf.setFillColor('#f3f5f7').rect(IZQ, y, ANCHO, 2, 'F').setFillColor(car.id === result.verdict.winner ? '#1d4f91' : '#b3bac5').rect(IZQ, y, (ANCHO * car.month) / top, 2, 'F')
-      y += 7
-    }
   })
   raya(y)
 

@@ -316,6 +316,7 @@ footer strong { color: var(--ink); }
   .tabla .lleno b { font-size: 21px; }
   .de-4 .lleno b { font-size: 18px; }
   .tabla .lleno small { font-size: 13px; }
+  .de-4 .lleno small { font-size: 12px; white-space: nowrap; }
   .tabla .otro td { font-size: 14px; }
   .tabla .quitar { padding: 0; }
   .tabla .quitar th { display: none; }

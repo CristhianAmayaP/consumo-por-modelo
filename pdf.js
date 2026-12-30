@@ -1,4 +1,4 @@
-import { base, efecto } from './motor.js?v=2c85e3375a'
+import { base, efecto } from './motor.js?v=3a7f66f7d9'
 
 // Arma el PDF del resultado en el navegador; nada sale de la computadora de la persona.
 // jsPDF (licencia MIT) pesa unos 400 KB, así que se carga recién al pedir el PDF.
@@ -31,7 +31,7 @@ async function imagen(url, width) {
 
 const soles = (value) => `S/ ${value.toLocaleString('en-US')}`
 export const rango = ([low, high]) => (low === high ? `${low}` : `${low} a ${high}`)
-export const tanque = ({ tank }) => `${tank.gallons.toFixed(1)} galones, rinde ${tank.km.toLocaleString('en-US')} km`
+export const tanque = ({ tank }) => `${tank.gallons.toFixed(1)} gl, rinde ${tank.km.toLocaleString('en-US')} km`
 export const peso = ({ weight, weightEstimated }) => `${(weightEstimated ? Math.round(weight / 10) * 10 : weight).toLocaleString('en-US')} kg${weightEstimated ? ' (estimado)' : ''}`
 
 export async function crearPdf(result, link) {
@@ -71,12 +71,12 @@ export async function crearPdf(result, link) {
     let line = parrafo(car.name, x, y + 9, 78, { size: 14, bold: true })
     line = parrafo(`${car.engine}. Peso: ${peso(car)}`, x, line, 78, { size: 11, color: SUAVE }) + 1.5
     line = parrafo(`Rango mensual: ${soles(car.monthLow)} a ${soles(car.monthHigh)}`, x, line, 93)
-    line = parrafo(`Rendimiento: ${car.kmPerGallon} km por galón`, x, line, 93)
+    line = parrafo(`Rendimiento: ${car.kmPerGallon} km/gl`, x, line, 93)
     if (car.tank) line = parrafo(`Tanque lleno: ${soles(car.tank.cost)} (${tanque(car)})`, x, line, 93)
     if (car.premium) line = parrafo(`Gasto mensual con premium: ${soles(car.premium)}`, x, line, 93)
     const cambio = efecto(result, car)
     if (cambio) line = parrafo(`${cambio[0]}: ${cambio[1]}`, x, line, 93)
-    if (car.declared) line = parrafo(`Según la marca: ciudad ${rango(car.declared.city)}, carretera ${rango(car.declared.highway)} km por galón`, x, line, 93, { color: SUAVE })
+    if (car.declared) line = parrafo(`Según la marca: ciudad ${rango(car.declared.city)}, carretera ${rango(car.declared.highway)} km/gl`, x, line, 93, { color: SUAVE })
     texto(soles(car.month), DER, y + 11, { size: 22, bold: true, align: 'right' })
     texto('al mes', DER, y + 16.5, { color: SUAVE, align: 'right' })
     texto(`${soles(car.year)} al año`, DER, y + 24, { size: 12, bold: true, align: 'right' })

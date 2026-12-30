@@ -1,7 +1,7 @@
 // Busca, elige y muestra; el cálculo está en motor.js.
 // Los autos y el recorrido van en la dirección, para compartir el resultado y para que funcione "Atrás".
-import { base, crearMotor, efecto, precioPropio, resumenCorto } from './motor.js?v=2c85e3375a'
-import { crearPdf, peso, rango, tanque } from './pdf.js?v=2c85e3375a'
+import { base, crearMotor, efecto, precioPropio, resumenCorto } from './motor.js?v=3a7f66f7d9'
+import { crearPdf, peso, rango, tanque } from './pdf.js?v=3a7f66f7d9'
 
 const $ = (id) => document.getElementById(id)
 const soles = (value) => `S/\u00a0${value.toLocaleString('en-US')}`
@@ -45,7 +45,7 @@ const leer = async (url, options) => {
 const preciosDeHoy = leer('precios.json', { cache: 'no-cache' })
   .then((precios) => (['gasolina', 'diesel'].every((fuel) => precios[fuel]?.reference > 1 && precios[fuel].reference < 100) ? precios : null))
   .catch(() => null)
-const motor = Promise.all([leer('datos.json?v=2c85e3375a'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
+const motor = Promise.all([leer('datos.json?v=3a7f66f7d9'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
 const recorrido = () => Object.fromEntries(Object.keys(INICIAL).map((key) => [key, estado[key]]))
 function fallo(text) {
   $('error').textContent = text ?? ''
@@ -306,7 +306,7 @@ function secundarios(result) {
   const cambio = efecto(result, cars[0])
   if (cambio) row(cambio[0], (car) => efecto(result, car)[1])
   row('Peso', peso)
-  if (cars.some(({ declared }) => declared)) row('Rendimiento según la marca (km por galón)', (car) => (car.declared ? `Ciudad ${rango(car.declared.city)}, carretera ${rango(car.declared.highway)}` : 'No publicado'))
+  if (cars.some(({ declared }) => declared)) row('Rendimiento según la marca (km/gl)', (car) => (car.declared ? `Ciudad ${rango(car.declared.city)}, carretera ${rango(car.declared.highway)}` : 'No publicado'))
   return rows
 }
 function botonMas(pintarOtraVez) {
@@ -331,7 +331,7 @@ function pintarUno(result) {
   const facts = nodo('dl', '', 'claves')
   const fact = (list, name, ...values) => { const row = nodo('div'); row.append(nodo('dt', name), ...values.map((value) => nodo('dd', value))); list.append(row) }
   fact(facts, 'Tanque lleno', car.tank ? soles(car.tank.cost) : 'Sin dato', car.tank ? tanque(car) : 'Capacidad no publicada')
-  fact(facts, 'Gasto al año', soles(car.year), `Rinde ${car.kmPerGallon} km por galón`)
+  fact(facts, 'Gasto al año', soles(car.year), `Rinde ${car.kmPerGallon} km/gl`)
   const box = nodo('div', '', 'uno')
   box.append(head, nodo('p', 'Gasto estimado', 'antes'), amount, nodo('p', `Rango: ${soles(car.monthLow)} a ${soles(car.monthHigh)}`, 'rango'), facts)
   if (masDatos) {
@@ -366,9 +366,9 @@ function pintarTabla(result) {
     bar.append(fill)
     return [bar, nodo('b', soles(car.month))]
   }), 'mes')
-  row('Tanque lleno y kilómetros que rinde', cars.map(({ tank }) => (tank ? [nodo('b', soles(tank.cost)), nodo('small', `${tank.gallons.toFixed(1)} galones`), nodo('small', `${tank.km.toLocaleString('en-US')} km`)] : [nodo('small', 'Sin dato')])), 'lleno')
+  row('Tanque lleno', cars.map(({ tank }) => (tank ? [nodo('b', soles(tank.cost)), nodo('small', `${tank.gallons.toFixed(1)} gl`), nodo('small', `rinde ${tank.km.toLocaleString('en-US')} km`)] : [nodo('small', 'Sin dato')])), 'lleno')
   row('Gasto al año', cars.map((car) => soles(car.year)))
-  row('Rendimiento (km por galón)', cars.map((car) => String(car.kmPerGallon)))
+  row('Rendimiento', cars.map((car) => `${car.kmPerGallon} km/gl`))
   if (masDatos) for (const [name, values] of secundarios(result)) row(name, values, 'otro')
   row('', cars.map((car) => {
     const remove = boton('Quitar', () => { estado.autos = estado.autos.filter((id) => id !== car.id); cambiar({ enfocar: '#titulo' }) }, 'enlace')

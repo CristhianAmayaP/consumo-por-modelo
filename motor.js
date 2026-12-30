@@ -140,8 +140,8 @@ export function crearMotor(datos) {
   const modelos = datos.modelos.map((modelo) => ({ ...modelo, motores: [] }))
   const autos = datos.autos.map(({ modelo, ...auto }) => ({ ...auto, grupo: modelos[modelo], marca: modelos[modelo].marca, modelo: modelos[modelo].modelo }))
   for (const auto of autos) auto.grupo.motores.push(auto)
-  // Los más vendidos primero y, dentro de un modelo, el motor que menos gasta.
-  for (const { motores } of modelos) motores.sort((a, b) => fuelCosts([a], {}, datos).cars[0].month - fuelCosts([b], {}, datos).cars[0].month)
+  // Los más vendidos primero y, dentro de un modelo, su motor principal; si no se conoce, el que menos gasta.
+  for (const { motores } of modelos) motores.sort((a, b) => Boolean(b.principal) - Boolean(a.principal) || fuelCosts([a], {}, datos).cars[0].month - fuelCosts([b], {}, datos).cars[0].month)
   const enOrden = modelos.flatMap(({ motores }) => motores)
   const byId = new Map(autos.map((auto) => [auto.id, auto]))
   const costos = (cars, params) => fuelCosts(cars, params, datos)

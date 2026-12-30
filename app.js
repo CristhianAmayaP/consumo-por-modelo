@@ -1,12 +1,15 @@
 // Busca, elige y muestra; el cálculo está en motor.js.
 // Los autos y el recorrido van en la dirección, para compartir el resultado y para que funcione "Atrás".
 import { crearMotor } from './motor.js'
+import { crearPdf, rango } from './pdf.js'
 
 const $ = (id) => document.getElementById(id)
 const soles = (value) => `S/\u00a0${value.toLocaleString('en-US')}`
 const MAX = 4
 const INICIAL = { km: '1000', city: '50', gasolina: '', diesel: '' }
-const estado = { autos: [], ...INICIAL }
+const PAGINAS = ['como-funciona', 'datos', 'calculo', 'marcas']
+const TITULO = document.title
+const estado = { autos: [], pagina: '', ...INICIAL }
 const lista = new Intl.ListFormat('es', { type: 'conjunction' })
 const unicos = (list) => [...new Set(list)]
 
@@ -124,9 +127,9 @@ function crearBuscador(root, { name, demo }) {
     element.setAttribute('role', 'option')
     element.setAttribute('aria-selected', 'false')
     const names = nodo('span', '', 'nombre')
-    names.append(nodo('small', item.brand), nodo('strong', item.model))
+    names.append(nodo('small', item.brand), nodo('strong', item.model), nodo('small', item.engine))
     const cost = nodo('span', '', 'gasto')
-    cost.append(nodo('small', item.versions > 1 ? 'Desde' : 'Unos'), nodo('b', soles(item.month)), nodo('small', 'al mes'))
+    cost.append(nodo('small', 'Unos'), nodo('b', soles(item.month)), nodo('small', 'al mes'))
     element.append(imagen(item.photo), names, cost)
     // Sin esto, el campo pierde el foco antes del clic.
     element.addEventListener('mousedown', (event) => event.preventDefault())
@@ -150,9 +153,9 @@ function crearBuscador(root, { name, demo }) {
       if (mine !== turn) return
       pending = false
       options = []
-      modelos = found.models.length
-      list.replaceChildren(...found.models.map(fila))
-      if (!found.models.length) list.append(aviso(`No encontramos “${q}”. Prueba con otra marca o modelo.`))
+      modelos = new Set(found.cars.map(({ name }) => name)).size
+      list.replaceChildren(...found.cars.map(fila))
+      if (!found.cars.length) list.append(aviso(`No encontramos “${q}”. Prueba con otra marca o modelo.`))
       if (found.rivals) {
         const title = nodo('li', `Rivales del ${found.rivals.of}`, 'grupo')
         title.setAttribute('role', 'presentation')
@@ -230,12 +233,12 @@ function pintarAuto(car, index, top, total) {
   const head = nodo('div', '', 'auto')
   const title = nodo('div')
   title.append(nodo('h2', car.name))
-  if (car.versions.length > 1) {
+  if (car.engines.length > 1) {
     const select = nodo('select')
-    select.setAttribute('aria-label', `Versión del ${car.name}`)
-    for (const { id, version } of car.versions) {
-      const option = new Option(version, id, false, id === car.id)
-      // La misma versión no puede estar dos veces en la comparación.
+    select.setAttribute('aria-label', `Motor y combustible del ${car.name}`)
+    for (const { id, name } of car.engines) {
+      const option = new Option(name, id, false, id === car.id)
+      // El mismo motor no puede estar dos veces en la comparación.
       option.disabled = id !== car.id && estado.autos.includes(id)
       select.append(option)
     }
@@ -245,7 +248,7 @@ function pintarAuto(car, index, top, total) {
     })
     select.dataset.lugar = index
     title.append(select)
-  } else title.append(nodo('small', car.version))
+  } else title.append(nodo('small', car.engine))
   head.append(imagen(car.photo), title)
 
   const amount = nodo('p', soles(car.month), 'monto')
@@ -263,11 +266,11 @@ function pintarAuto(car, index, top, total) {
   fact('Al año', `Unos ${soles(car.year)}`)
   fact('Margen del estimado, al mes', `Entre ${soles(car.monthLow)} y ${soles(car.monthHigh)}`)
   fact('Rinde', `Unos ${car.kmPerGallon} km por galón de ${car.fuel === 'diesel' ? 'diésel' : 'gasolina'}`)
-  if (car.declared) fact('Declara la marca', `${car.declared.city} km por galón en ciudad y ${car.declared.highway} en carretera`)
+  if (car.declared) fact('Declara la marca', `${rango(car.declared.city)} km por galón en ciudad y ${rango(car.declared.highway)} en carretera`)
   item.append(facts)
   if (total > 1) {
     const remove = boton('Quitar', () => { estado.autos = estado.autos.filter((id) => id !== car.id); cambiar({ enfocar: '#titulo' }) }, 'enlace')
-    remove.setAttribute('aria-label', `Quitar ${car.name} ${car.version}`)
+    remove.setAttribute('aria-label', `Quitar ${car.name} ${car.engine}`)
     item.append(remove)
   }
   return item
@@ -284,8 +287,10 @@ function pintarPrecios({ reference: ref, margin }) {
   $('precios').textContent = `Precio inicial: punto medio entre el grifo más barato y el más caro de ${ref.place} al ${date}. Fuente: ${ref.source}, citado por Infobae.`
 }
 
+let ultimo
 function pintar(result) {
   const { cars, suggestions } = result
+  ultimo = result
   const varios = cars.length > 1
   pintarPrecios(result)
   $('titulo').textContent = varios ? 'Cuál gasta menos' : 'Esto gastarías en combustible'
@@ -302,10 +307,10 @@ function pintar(result) {
   $('sugeridos').hidden = !suggestions
   if (suggestions) {
     $('sugeridos-titulo').textContent = `Rivales del ${suggestions.base}`
-    $('sugeridos').querySelector('ul').replaceChildren(...suggestions.cars.map((car) => tarjeta({ ...car, top: 'Agregar', detail: car.version })))
+    $('sugeridos').querySelector('ul').replaceChildren(...suggestions.cars.map((car) => tarjeta({ ...car, top: 'Agregar', detail: car.engine })))
     $('sugeridos').querySelector(':scope > small').textContent = `Segmento ${suggestions.segment}. Primero los más parecidos y más vendidos en Perú, según la AAP.`
   }
-  const text = `${lista.format(cars.map((car) => `${car.name}: unos ${soles(car.month)} al mes`))} en combustible, con ${result.km.toLocaleString('en-US')} km al mes.`
+  const text = `${lista.format(cars.map((car) => `${car.name} ${car.engine}: unos ${soles(car.month)} al mes`))} en combustible, con ${result.km.toLocaleString('en-US')} km al mes.`
   $('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${text} Míralo aquí: ${location.href}`)}`
 }
 
@@ -314,6 +319,7 @@ function marcarOpciones() {
 }
 
 function direccion() {
+  if (estado.pagina) return `?pagina=${estado.pagina}`
   const params = new URLSearchParams(Object.entries(recorrido()).filter(([key, value]) => value && value !== INICIAL[key]))
   if (!estado.autos.length) return location.pathname
   const extra = params.toString()
@@ -321,7 +327,9 @@ function direccion() {
 }
 function leerDireccion() {
   const params = new URLSearchParams(location.search)
-  estado.autos = unicos((params.get('autos') ?? '').split(',').filter(Boolean)).slice(0, MAX)
+  const pagina = params.get('pagina')
+  estado.pagina = PAGINAS.includes(pagina) ? pagina : ''
+  estado.autos = estado.pagina ? [] : unicos((params.get('autos') ?? '').split(',').filter(Boolean)).slice(0, MAX)
   for (const key of Object.keys(INICIAL)) estado[key] = params.get(key) ?? INICIAL[key]
   for (const key of ['km', 'gasolina', 'diesel']) $(key).value = estado[key]
 }
@@ -331,25 +339,32 @@ async function mostrar({ enfocar } = {}) {
   const mio = ++turno
   marcarOpciones()
   try {
-    if (!estado.autos.length) return ver(false)
+    if (!estado.autos.length) return ver(estado.pagina || 'inicio', enfocar)
     const result = (await motor).calcular({ ...recorrido(), autos: estado.autos.join(',') })
     if (mio !== turno) return
-    // Un enlace viejo puede traer versiones que ya no están.
+    // Un enlace viejo puede traer autos que ya no están.
     estado.autos = result.cars.map(({ id }) => id)
-    if (!estado.autos.length) { history.replaceState(null, '', location.pathname); return ver(false) }
+    if (!estado.autos.length) { history.replaceState(null, '', location.pathname); return ver('inicio') }
     pintar(result)
-    ver(true)
-    if (enfocar) document.querySelector(enfocar)?.focus({ preventScroll: true })
-    fallo()
+    ver('resultado', enfocar)
   } catch {
     if (mio === turno) fallo('No pudimos calcular. Revisa tu conexión y recarga la página.')
   }
 }
-function ver(resultado) {
+/** Muestra una sola parte: el inicio, el resultado o una página del menú. */
+function ver(parte, enfocar) {
   fallo()
-  $('inicio').hidden = resultado
-  $('resultado').hidden = !resultado
-  $('barra').hidden = !resultado
+  document.body.dataset.parte = parte
+  $('inicio').hidden = parte !== 'inicio'
+  $('resultado').hidden = parte !== 'resultado'
+  for (const pagina of PAGINAS) $(`pagina-${pagina}`).hidden = parte !== pagina
+  for (const link of document.querySelectorAll('#barra [data-pagina]')) {
+    if (link.dataset.pagina === parte) link.setAttribute('aria-current', 'page')
+    else link.removeAttribute('aria-current')
+  }
+  const title = parte === 'resultado' ? lista.format(ultimo.cars.map(({ name }) => name)) : PAGINAS.includes(parte) && $(`pagina-${parte}`).querySelector('h1').textContent
+  document.title = title ? `${title} | Consumo por modelo` : TITULO
+  if (enfocar) document.querySelector(enfocar)?.focus({ preventScroll: true })
 }
 function cambiar(options) {
   history.pushState(null, '', direccion())
@@ -366,22 +381,36 @@ async function agregar(id) {
   if (estado.autos.includes(id)) return avisar('Ese auto ya está en tu comparación.')
   if (estado.autos.length >= MAX) return
   estado.autos.push(id)
+  estado.pagina = ''
   await cambiar({ enfocar: '#titulo' })
   scrollTo(0, 0)
 }
-function irAlInicio() {
+async function irA(pagina) {
   estado.autos = []
+  estado.pagina = pagina
   otro.limpiar()
   portada.limpiar()
-  cambiar()
+  await cambiar({ enfocar: pagina && `#pagina-${pagina} h1` })
   scrollTo(0, 0)
 }
 
-$('nueva').addEventListener('click', () => { irAlInicio(); $('buscador-inicio-texto').focus() })
-document.querySelector('[data-inicio]').addEventListener('click', (event) => {
+// Una consulta nueva empieza de cero: también vuelve al recorrido y a los precios iniciales.
+$('nueva').addEventListener('click', async () => {
+  Object.assign(estado, INICIAL)
+  for (const key of ['km', 'gasolina', 'diesel']) $(key).value = estado[key]
+  await irA('')
+  $('buscador-inicio-texto').focus()
+})
+for (const link of document.querySelectorAll('[data-pagina]')) link.addEventListener('click', (event) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   event.preventDefault()
-  irAlInicio()
+  irA(link.dataset.pagina)
+})
+$('pdf').addEventListener('click', async () => {
+  $('pdf').disabled = true
+  avisar('Preparando el PDF.')
+  try { await crearPdf(ultimo, location.href); avisar('PDF listo. Búscalo en tus descargas.') } catch { avisar('No pudimos crear el PDF. Inténtalo otra vez.') }
+  $('pdf').disabled = false
 })
 $('copiar').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(location.href); avisar('Enlace copiado.') } catch { avisar('No pudimos copiarlo. Copia la dirección del navegador.') }
@@ -401,12 +430,19 @@ for (const group of document.querySelectorAll('[data-campo]')) group.addEventLis
 leerDireccion()
 mostrar()
 motor.then((listo) => {
-  const { brands, models, top, credits } = listo.inicio()
+  const { brands, models, engines, top, credits } = listo.inicio()
   // La nota de precios se ve también en el inicio.
   if (!estado.autos.length) pintarPrecios(listo.calcular())
+  $('cuantos').textContent = `${models} modelos de ${brands.length} marcas, con ${engines} combinaciones de motor y combustible`
   $('nota-autos').textContent = `${models} modelos nuevos de ${brands.length} marcas en Perú`
-  $('vendidos').replaceChildren(...top.map((car) => tarjeta({ ...car, top: car.segment, name: `${car.brand} ${car.model}`, detail: car.versions > 1 ? `La que menos gasta de ${car.versions} versiones` : 'Una versión' })))
-  $('marcas').replaceChildren(...brands.map((brand) => boton(brand, () => { scrollTo(0, 0); portada.buscar(brand) })))
+  $('vendidos').replaceChildren(...top.map((car) => tarjeta({ ...car, top: car.segment, detail: car.engine })))
+  $('marcas').replaceChildren(...brands.map(({ name, models: count }) => {
+    const item = nodo('li')
+    const button = boton('', async () => { await irA(''); portada.buscar(name) })
+    button.append(nodo('strong', name), nodo('small', count === 1 ? '1 modelo' : `${count} modelos`))
+    item.append(button)
+    return item
+  }))
   $('creditos').replaceChildren(...credits.map(({ auto, autor, licencia, url }) => {
     const item = nodo('li', `${auto}: ${autor}, ${licencia}. `)
     const link = nodo('a', 'Ver original')

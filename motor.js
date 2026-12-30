@@ -5,31 +5,34 @@
 const LITERS_PER_GALLON = 3.785
 const MAX = 4
 const RIVALES = 3
-const CUANTOS = 6
-const CUANTOS_MARCA = 40
+const CUANTOS = 8
+const CUANTOS_MARCA = 60
 // Hasta aquí la búsqueda apunta a un modelo (y no a una marca), y se muestran sus rivales.
 const POCOS = 3
 
 const sinTildes = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
 /**
- * Modelos que coinciden, primero los que empiezan por lo escrito. El resto del orden es el de
+ * Autos (un modelo con uno de sus motores) que coinciden, primero los que empiezan por lo escrito. El resto del orden es el de
  * datos.json: los más vendidos antes.
  * Cada palabra debe ser el comienzo de una palabra del nombre; "crv" y "cx5" también traen "CR-V" y "CX-5".
+ * También sirve el motor: "corolla hibrido", "hilux 2.8".
  */
-function buscar(q, modelos) {
+function buscar(q, autos) {
   const escrito = sinTildes(q).trim().slice(0, 60)
   const words = escrito.split(/\s+/).map((word) => word.replace(/[-/]/g, '')).filter(Boolean)
-  if (escrito.length < 2 || !words.length) return { modelos: [], preciso: false }
-  const coincide = ({ marca, modelo }) => {
+  if (escrito.length < 2 || !words.length) return { autos: [], preciso: false }
+  const coincide = ({ marca, modelo, nombre }) => {
     const parts = sinTildes(`${marca} ${modelo}`).split(/[\s\-/]+/).filter(Boolean)
     const joined = parts.flatMap((part, i) => [part, part + (parts[i + 1] ?? ''), part + (parts[i + 1] ?? '') + (parts[i + 2] ?? '')])
-    return words.every((word) => joined.some((part) => part.startsWith(word)))
+    // Un número suelto es del modelo ("mazda 3"), no de la cilindrada.
+    const engine = sinTildes(nombre).split(/[\s,]+/)
+    return words.every((word) => joined.some((part) => part.startsWith(word)) || (/^(\d\.|[a-z]{3})/.test(word) && engine.some((part) => part.startsWith(word))))
   }
   const empieza = ({ modelo }) => (words.some((word) => sinTildes(modelo).replace(/[-/]/g, '').startsWith(word)) ? 0 : 1)
-  const found = modelos.filter(coincide).sort((a, b) => empieza(a) - empieza(b))
+  const found = autos.filter(coincide).sort((a, b) => empieza(a) - empieza(b))
   const esMarca = found.some(({ marca }) => sinTildes(marca) === escrito)
-  return { modelos: found.slice(0, esMarca ? CUANTOS_MARCA : CUANTOS), preciso: found.length > 0 && found.length <= POCOS && !esMarca }
+  return { autos: found.slice(0, esMarca ? CUANTOS_MARCA : CUANTOS), preciso: found.length > 0 && !esMarca && new Set(found.map(({ grupo }) => grupo)).size <= POCOS }
 }
 
 const clamp = (value, low, high, fallback) => {
@@ -52,7 +55,7 @@ export function fuelCosts(cars, params, { precios, margen: margin }) {
     return {
       id: car.id,
       name: `${car.marca} ${car.modelo}`,
-      version: car.version,
+      engine: car.nombre,
       fuel: car.combustible,
       kmPerGallon: Math.round((km / liters) * LITERS_PER_GALLON),
       month: round(cost, 10),
@@ -75,24 +78,26 @@ function summarize(cars, margin) {
       ? 'Gastarían casi lo mismo: la diferencia es menor que el margen del estimado.'
       : 'Los de menor gasto quedan muy parejos: su diferencia es menor que el margen del estimado.'
   }
-  return `El ${first.name} es el que menos gastaría: unos S/ ${(second.year - first.year).toLocaleString('en-US')} menos al año que el siguiente.`
+  const name = known.some((car) => car !== first && car.name === first.name) ? `${first.name} ${first.engine}` : first.name
+  return `El ${name} es el que menos gastaría: unos S/ ${(second.year - first.year).toLocaleString('en-US')} menos al año que el siguiente.`
 }
 
 /** Prepara lo que hizo src/publicar.js y devuelve lo que usa la página. */
 export function crearMotor(datos) {
-  const modelos = datos.modelos.map((modelo) => ({ ...modelo, versiones: [] }))
+  const modelos = datos.modelos.map((modelo) => ({ ...modelo, motores: [] }))
   const autos = datos.autos.map(({ modelo, ...auto }) => ({ ...auto, grupo: modelos[modelo], marca: modelos[modelo].marca, modelo: modelos[modelo].modelo }))
-  for (const auto of autos) auto.grupo.versiones.push(auto)
+  for (const auto of autos) auto.grupo.motores.push(auto)
+  // Los más vendidos primero y, dentro de un modelo, el motor que menos gasta.
+  for (const { motores } of modelos) motores.sort((a, b) => fuelCosts([a], {}, datos).cars[0].month - fuelCosts([b], {}, datos).cars[0].month)
+  const enOrden = modelos.flatMap(({ motores }) => motores)
   const byId = new Map(autos.map((auto) => [auto.id, auto]))
   const costos = (cars, params) => fuelCosts(cars, params, datos)
 
-  // Un modelo en una lista: se elige su versión de menor gasto, y ese es el "desde" que se muestra.
-  // Los precios y el recorrido son los que la persona ya puso; si no, los iniciales.
-  function tarjeta(grupo, params) {
-    const { cars } = costos(grupo.versiones, params)
-    const car = cars.reduce((least, item) => (item.month < least.month ? item : least))
-    return { id: car.id, brand: grupo.marca, model: grupo.modelo, versions: cars.length, month: car.month, photo: grupo.foto }
-  }
+  // Autos en una lista. Los precios y el recorrido son los que la persona ya puso; si no, los iniciales.
+  const tarjetas = (elegidos, params) => costos(elegidos, params).cars.map(({ id, name, engine, month }, i) => {
+    const { marca, modelo, grupo } = elegidos[i]
+    return { id, brand: marca, model: modelo, name, engine, month, photo: grupo.foto }
+  })
 
   /** Hasta tres rivales del primero de los elegidos, uno por marca. */
   function rivales(elegidos) {
@@ -105,17 +110,18 @@ export function crearMotor(datos) {
 
   return {
     inicio: () => ({
-      brands: [...new Set(modelos.map(({ marca }) => marca))].sort((a, b) => a.localeCompare(b, 'es')),
+      brands: [...new Set(modelos.map(({ marca }) => marca))].sort((a, b) => a.localeCompare(b, 'es')).map((name) => ({ name, models: modelos.filter(({ marca }) => marca === name).length })),
       models: modelos.length,
-      top: datos.portada.map((index) => ({ segment: modelos[index].segmento, ...tarjeta(modelos[index], {}) })),
+      engines: autos.length,
+      top: tarjetas(datos.portada.map((index) => modelos[index].motores[0]), {}).map((car, i) => ({ ...car, segment: modelos[datos.portada[i]].segmento })),
       credits: datos.creditos,
     }),
     buscar(params) {
-      const { modelos: found, preciso } = buscar(params.q ?? '', modelos)
-      const items = preciso ? rivales([found[0].versiones[0]]).map(({ grupo }) => grupo).filter((grupo) => !found.includes(grupo)) : []
+      const { autos: found, preciso } = buscar(params.q ?? '', enOrden)
+      const items = preciso ? rivales([found[0]]).filter(({ grupo }) => !found.some((auto) => auto.grupo === grupo)) : []
       return {
-        models: found.map((grupo) => tarjeta(grupo, params)),
-        rivals: items.length ? { of: `${found[0].marca} ${found[0].modelo}`, items: items.map((grupo) => tarjeta(grupo, params)) } : null,
+        cars: tarjetas(found, params),
+        rivals: items.length ? { of: `${found[0].marca} ${found[0].modelo}`, items: tarjetas(items, params) } : null,
       }
     },
     calcular({ autos: ids = '', ...params } = {}) {
@@ -124,10 +130,10 @@ export function crearMotor(datos) {
       const found = elegidos.length < MAX ? rivales(elegidos) : []
       return {
         ...result,
-        cars: result.cars.map((car, i) => ({ ...car, photo: elegidos[i].grupo.foto, versions: elegidos[i].grupo.versiones.map(({ id, version }) => ({ id, version })) })),
+        cars: result.cars.map((car, i) => ({ ...car, photo: elegidos[i].grupo.foto, engines: elegidos[i].grupo.motores.map(({ id, nombre }) => ({ id, name: nombre })) })),
         suggestions: found.length ? {
           base: `${elegidos[0].marca} ${elegidos[0].modelo}`, segment: elegidos[0].grupo.segmento,
-          cars: costos(found, params).cars.map(({ id, name, version, month }, i) => ({ id, name, version, month, photo: found[i].grupo.foto })),
+          cars: tarjetas(found, params),
         } : null,
       }
     },

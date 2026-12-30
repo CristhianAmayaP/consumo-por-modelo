@@ -11,15 +11,18 @@
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-  <header id="barra" hidden>
-    <div class="pagina">
-      <a class="marca" href="./" data-inicio aria-label="Consumo por modelo. Ir al inicio"><img src="marca/consumo-compacto.svg" alt="" width="136" height="38"><span>by <strong>Automotor.pe</strong></span></a>
-      <div class="acciones">
-        <button type="button" id="nueva">Nueva búsqueda</button>
-        <a id="whatsapp" class="boton verde" target="_blank" rel="noreferrer">WhatsApp</a>
-        <button type="button" id="copiar">Copiar enlace</button>
+  <header id="barra">
+    <nav class="pagina" aria-label="Menú">
+      <div>
+        <a href="?pagina=como-funciona" data-pagina="como-funciona">Cómo funciona</a>
+        <a href="?pagina=datos" data-pagina="datos"><span class="largo">De dónde salen los datos</span><span class="corto">Los datos</span></a>
       </div>
-    </div>
+      <a class="marca" href="./" data-pagina="" aria-label="Consumo por modelo. Ir al inicio"><img src="marca/consumo-compacto.svg" alt="" width="136" height="38"></a>
+      <div>
+        <a href="?pagina=calculo" data-pagina="calculo"><span class="largo">Cómo lo calculamos</span><span class="corto">El cálculo</span></a>
+        <a href="?pagina=marcas" data-pagina="marcas">Marcas</a>
+      </div>
+    </nav>
   </header>
   <main>
     <p id="error" class="pagina" role="alert" hidden></p>
@@ -35,14 +38,22 @@
         <h2>Cuánto gastan los más vendidos</h2>
         <p class="sub">Al mes, con 1,000 km mitad ciudad y mitad carretera. El más vendido de cada segmento entre los modelos de esta página, según la AAP.</p>
         <ul id="vendidos" class="tarjetas"></ul>
-        <h2>Busca por marca</h2>
-        <div id="marcas" class="opciones"></div>
       </div>
     </section>
 
     <section id="resultado" class="pagina" hidden>
-      <h1 id="titulo" tabindex="-1"></h1>
-      <p id="resumen" role="status"></p>
+      <div class="cabeza">
+        <div>
+          <h1 id="titulo" tabindex="-1"></h1>
+          <p id="resumen" role="status"></p>
+        </div>
+        <div class="acciones" role="group" aria-label="Qué hacer con este resultado">
+          <button type="button" id="nueva">Nueva consulta</button>
+          <button type="button" id="pdf">Descargar PDF</button>
+          <a id="whatsapp" class="boton verde" target="_blank" rel="noreferrer" aria-label="Compartir por WhatsApp">WhatsApp</a>
+          <button type="button" id="copiar">Copiar enlace</button>
+        </div>
+      </div>
       <div id="cuerpo">
         <ul id="autos"></ul>
         <section id="ajustes" aria-labelledby="ajustes-titulo">
@@ -72,20 +83,60 @@
       <p id="lleno" hidden>Ya comparas cuatro autos. Para agregar otro, quita uno.</p>
     </section>
 
-    <div class="pagina">
-      <details>
-        <summary>Cómo lo calculamos</summary>
-        <p>Estimamos el consumo con la potencia, el tamaño, la caja, la tracción y el tipo de motor de cada auto, y ajustamos el cálculo con autos medidos por <a href="https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular">Inmetro, el organismo oficial de Brasil</a>. El margen es de <span id="margen">14</span> % hacia arriba o hacia abajo.</p>
-        <p>Usamos la misma vara para todos. Lo que declara una marca se muestra aparte y no entra en el cálculo.</p>
-        <p>El tráfico, la altura, la carga, el aire acondicionado y tu forma de manejar cambian el resultado. No calculamos eléctricos, híbridos enchufables ni vehículos a gas.</p>
-        <p id="precios"></p>
-      </details>
-      <details>
-        <summary>De dónde salen las fotos</summary>
-        <p>Son referenciales: la versión que elijas puede verse distinta. La mayoría viene de las webs de las marcas y sus concesionarios en Perú. Estas son de Wikimedia Commons, recortadas y casi todas con el fondo retirado:</p>
-        <ul id="creditos"></ul>
-      </details>
-    </div>
+    <article id="pagina-como-funciona" class="pagina texto" hidden>
+      <h1 tabindex="-1">Cómo funciona</h1>
+      <p class="entrada">Eliges un auto y te decimos cuánto gastarías en combustible al mes y al año.</p>
+      <ol class="pasos">
+        <li><h2>Busca el auto</h2><p>Escribe la marca o el modelo. Si no lo tienes claro, mira la lista de <a href="?pagina=marcas" data-pagina="marcas">marcas</a>.</p></li>
+        <li><h2>Elige el motor y el combustible</h2><p>Un mismo modelo puede venir con motores distintos, por ejemplo 2.0 gasolina o 1.8 híbrido. No necesitas saber la versión.</p></li>
+        <li><h2>Ajústalo a tu recorrido</h2><p>Pon cuántos kilómetros haces al mes, si manejas más en ciudad o en carretera, y el precio de tu grifo.</p></li>
+        <li><h2>Compáralo</h2><p>Agrega hasta cuatro autos. Te sugerimos rivales del mismo segmento, y también puedes comparar dos motores del mismo modelo.</p></li>
+        <li><h2>Guárdalo o compártelo</h2><p>Descarga el resultado en PDF, envíalo por WhatsApp o copia el enlace, que abre el mismo cálculo.</p></li>
+      </ol>
+      <a class="boton principal" href="./" data-pagina="">Buscar un auto</a>
+    </article>
+
+    <article id="pagina-datos" class="pagina texto" hidden>
+      <h1 tabindex="-1">De dónde salen los datos</h1>
+      <p class="entrada">Usamos fuentes públicas y te decimos cuál es cada una.</p>
+      <h2>Los autos y sus motores</h2>
+      <p>Salen del catálogo de Compáralo, de Automotor.pe, reunido con las fichas de las marcas en Perú. Hoy son <span id="cuantos">los modelos nuevos más conocidos</span>. Lo revisamos el 30 de diciembre de 2026.</p>
+      <h2>El consumo medido</h2>
+      <p>En el Perú no hay una tabla oficial que mida a todos los autos por igual. Por eso partimos de las mediciones de <a href="https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular">Inmetro</a>, el organismo oficial de Brasil, en su tabla de 2026. Usamos 49 versiones que comparten motor con autos vendidos aquí.</p>
+      <h2>El precio del combustible</h2>
+      <p id="precios"></p>
+      <h2>Los más vendidos y los rivales</h2>
+      <p>Usamos el reporte de inmatriculaciones de la AAP, con datos de Sunarp hasta noviembre de 2026.</p>
+      <h2>Lo que declara la marca</h2>
+      <p>Cuando la marca publica el consumo en su web de Perú, lo mostramos aparte. Por ahora solo lo encontramos en algunos modelos de <a href="https://hyundai.pe/modelos/">Hyundai</a>, revisados el 24 de diciembre de 2026.</p>
+      <h2>Las fotos</h2>
+      <p>Son referenciales: el auto que elijas puede verse distinto. La mayoría viene de las webs de las marcas y sus concesionarios en Perú. Estas son de Wikimedia Commons, recortadas y casi todas con el fondo retirado:</p>
+      <ul id="creditos"></ul>
+    </article>
+
+    <article id="pagina-calculo" class="pagina texto" hidden>
+      <h1 tabindex="-1">Cómo lo calculamos</h1>
+      <p class="entrada">Estimamos cuánto rinde el auto y lo llevamos a tu recorrido y al precio de tu grifo.</p>
+      <h2>Primero, cuánto rinde</h2>
+      <p>Miramos lo que hace que un auto gaste más o menos: su motor y potencia, su tamaño, la caja, la tracción y si es a gasolina, diésel o híbrido. Con autos ya medidos por Inmetro ajustamos cuánto pesa cada cosa, en ciudad y en carretera.</p>
+      <h2>Después, cuánto cuesta</h2>
+      <p>Dividimos tus kilómetros entre lo que rinde y multiplicamos por el precio del galón. Por ejemplo, si haces 1,000 km al mes en un auto que rinde 50 km por galón, usas 20 galones. A S/ 19 cada uno, son S/ 380 al mes.</p>
+      <h2>Por qué por motor y no por versión</h2>
+      <p>Lo que cambia entre versiones suele ser el equipamiento, y eso casi no mueve el consumo. Cuando varias versiones llevan el mismo motor, mostramos su promedio, aunque una sea automática y otra mecánica.</p>
+      <h2>Qué tan exacto es</h2>
+      <p>Es un estimado con un margen de <span id="margen">14</span> % hacia arriba o hacia abajo. Al probarlo con los autos medidos, nueve de cada diez quedaron dentro de ese margen. Por eso solo decimos que un auto gasta menos cuando la diferencia es mayor.</p>
+      <p>El tráfico, la altura, la carga, el aire acondicionado y tu forma de manejar cambian el resultado.</p>
+      <h2>La misma vara para todos</h2>
+      <p>Lo que declara una marca se muestra aparte y no entra en el cálculo, para no favorecer a la que lo publica.</p>
+      <h2>Lo que no calculamos</h2>
+      <p>Autos eléctricos, híbridos enchufables, autos a gas ni vehículos de trabajo.</p>
+    </article>
+
+    <article id="pagina-marcas" class="pagina" hidden>
+      <h1 tabindex="-1">Marcas</h1>
+      <p class="entrada">Elige una marca para ver sus modelos y cuánto gastaría cada uno al mes.</p>
+      <ul id="marcas"></ul>
+    </article>
   </main>
   <footer>
     <div class="pagina">

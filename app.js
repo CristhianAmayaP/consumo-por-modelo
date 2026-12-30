@@ -1,7 +1,7 @@
 // Busca, elige y muestra; el cálculo está en motor.js.
 // Los autos y el recorrido van en la dirección, para compartir el resultado y para que funcione "Atrás".
-import { condiciones, crearMotor, efecto, precioUsado } from './motor.js?v=74b5057539'
-import { crearPdf, peso, rango, tanque } from './pdf.js?v=74b5057539'
+import { condiciones, crearMotor, efecto, precioUsado } from './motor.js?v=635c0220c2'
+import { crearPdf, peso, rango, tanque } from './pdf.js?v=635c0220c2'
 
 const $ = (id) => document.getElementById(id)
 const soles = (value) => `S/\u00a0${value.toLocaleString('en-US')}`
@@ -45,7 +45,7 @@ const leer = async (url, options) => {
 const preciosDeHoy = leer('precios.json', { cache: 'no-cache' })
   .then((precios) => (['gasolina', 'diesel'].every((fuel) => precios[fuel]?.reference > 1 && precios[fuel].reference < 100) ? precios : null))
   .catch(() => null)
-const motor = Promise.all([leer('datos.json?v=74b5057539'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
+const motor = Promise.all([leer('datos.json?v=635c0220c2'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
 const recorrido = () => Object.fromEntries(Object.keys(INICIAL).map((key) => [key, estado[key]]))
 function fallo(text) {
   $('error').textContent = text ?? ''
@@ -331,6 +331,13 @@ function pintar(result) {
   $('resumen').hidden = !result.summary
   const top = Math.max(...cars.map((car) => car.month), 1)
   $('autos').replaceChildren(...cars.map((car, index) => pintarAuto(car, index, top, cars.length, result)))
+  $('gastos').replaceChildren(...cars.map((car, index) => {
+    const item = nodo('li', '', `tono-${index}`)
+    const cost = nodo('b', soles(car.month))
+    cost.append(nodo('span', ' al mes', 'largo'))
+    item.append(nodo('small', car.name), cost)
+    return item
+  }))
   $('cuerpo').className = varios ? 'varios' : ''
   $('comparar').hidden = cars.length >= MAX
   $('lleno').hidden = cars.length < MAX
@@ -443,7 +450,11 @@ $('pdf').addEventListener('click', async () => {
   try { await crearPdf(ultimo, location.href); avisar('PDF listo. Búscalo en tus descargas.') } catch { avisar('No pudimos crear el PDF. Inténtalo otra vez.') }
   $('pdf').disabled = false
 })
-$('copiar').addEventListener('click', async () => {
+// Abre el menú de compartir del equipo; si no tiene, copia el enlace.
+$('compartir').addEventListener('click', async () => {
+  if (navigator.share) {
+    try { return await navigator.share({ title: document.title, url: location.href }) } catch (error) { if (error.name === 'AbortError') return }
+  }
   try { await navigator.clipboard.writeText(location.href); avisar('Enlace copiado.') } catch { avisar('No pudimos copiarlo. Copia la dirección del navegador.') }
 })
 addEventListener('popstate', () => { leerDireccion(); mostrar() })

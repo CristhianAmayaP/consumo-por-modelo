@@ -8,7 +8,7 @@
   <meta name="description" content="Busca un auto nuevo vendido en Perú y mira cuánto gastarías en combustible al mes y al año.">
   <link rel="icon" href="marca/icono.svg" type="image/svg+xml">
   <link rel="preload" href="marca/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="estilos.css?v=74b5057539">
+  <link rel="stylesheet" href="estilos.css?v=635c0220c2">
 </head>
 <body>
   <header id="barra">
@@ -50,12 +50,6 @@
           <h1 id="titulo" tabindex="-1"></h1>
           <p id="resumen" role="status"></p>
           <p id="condiciones"> <button type="button" id="cambiar" class="enlace">Cambiar</button></p>
-        </div>
-        <div class="acciones" role="group" aria-label="Qué hacer con este resultado">
-          <button type="button" id="nueva">Nueva consulta</button>
-          <button type="button" id="pdf">Descargar PDF</button>
-          <a id="whatsapp" class="boton verde" target="_blank" rel="noreferrer" aria-label="Compartir por WhatsApp">WhatsApp</a>
-          <button type="button" id="copiar">Copiar enlace</button>
         </div>
       </div>
       <div id="cuerpo">
@@ -101,6 +95,17 @@
         <div id="sugeridos" hidden><h3 id="sugeridos-titulo"></h3><ul class="tarjetas"></ul><small></small></div>
       </section>
       <p id="lleno" hidden>Ya comparas cuatro autos. Para agregar otro, quita uno.</p>
+      <div id="acciones">
+        <div class="pagina">
+          <ul id="gastos" aria-hidden="true"></ul>
+          <div class="acciones" role="group" aria-label="Qué hacer con este resultado">
+            <button type="button" id="nueva"><span class="largo">Nueva consulta</span><span class="corto">Nueva</span></button>
+            <button type="button" id="pdf"><span class="largo">Descargar PDF</span><span class="corto">PDF</span></button>
+            <button type="button" id="compartir">Compartir</button>
+            <a id="whatsapp" class="boton verde" target="_blank" rel="noreferrer" aria-label="Compartir por WhatsApp">WhatsApp</a>
+          </div>
+        </div>
+      </div>
     </section>
 
     <article id="pagina-como-funciona" class="pagina texto" hidden>
@@ -188,6 +193,6 @@
     </div>
   </footer>
   <p id="hecho" role="status"></p>
-  <script type="module" src="app.js?v=74b5057539"></script>
+  <script type="module" src="app.js?v=635c0220c2"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { condiciones, efecto, precioUsado } from './motor.js?v=74b5057539'
+import { condiciones, efecto, precioUsado } from './motor.js?v=635c0220c2'
 
 // Arma el PDF del resultado en el navegador; nada sale de la computadora de la persona.
 // jsPDF (licencia MIT) pesa unos 400 KB, así que se carga recién al pedir el PDF.

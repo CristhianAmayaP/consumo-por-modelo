@@ -1,12 +1,12 @@
 // Busca, elige y muestra; el cálculo está en motor.js.
 // Los autos y el recorrido van en la dirección, para compartir el resultado y para que funcione "Atrás".
-import { condiciones, crearMotor, efecto } from './motor.js?v=6aeb71c99b'
-import { crearPdf, peso, rango } from './pdf.js?v=6aeb71c99b'
+import { condiciones, crearMotor, efecto, precioUsado } from './motor.js?v=429e1634bd'
+import { crearPdf, peso, rango, tanque } from './pdf.js?v=429e1634bd'
 
 const $ = (id) => document.getElementById(id)
 const soles = (value) => `S/\u00a0${value.toLocaleString('en-US')}`
 const MAX = 4
-const INICIAL = { km: '1000', city: '50', aire: '0', personas: '2', carga: '0', gasolina: '', diesel: '' }
+const INICIAL = { km: '1000', city: '50', aire: '0', personas: '2', carga: '0' }
 const PAGINAS = ['como-funciona', 'datos', 'calculo', 'marcas']
 const TITULO = document.title
 const estado = { autos: [], pagina: '', ...INICIAL }
@@ -36,10 +36,16 @@ function imagen(url) {
   }
   return box
 }
-const motor = fetch('datos.json?v=6aeb71c99b').then((response) => {
+const leer = async (url, options) => {
+  const response = await fetch(url, options)
   if (!response.ok) throw new Error()
   return response.json()
-}).then(crearMotor)
+}
+// precios.json se actualiza solo cada día. Si falta o viene mal, valen los precios que trae datos.json.
+const preciosDeHoy = leer('precios.json', { cache: 'no-cache' })
+  .then((precios) => (['gasolina', 'diesel'].every((fuel) => precios[fuel]?.reference > 1 && precios[fuel].reference < 100) ? precios : null))
+  .catch(() => null)
+const motor = Promise.all([leer('datos.json?v=429e1634bd'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
 const recorrido = () => Object.fromEntries(Object.keys(INICIAL).map((key) => [key, estado[key]]))
 function fallo(text) {
   $('error').textContent = text ?? ''
@@ -229,6 +235,26 @@ function tarjeta({ photo, top, name, detail, month, id }) {
   return item
 }
 
+/** Dos autos frente a frente; al tocarla se abre la comparación completa. */
+function comparacion({ cars, winner }) {
+  const item = nodo('li')
+  const button = boton('', async () => {
+    estado.autos = cars.map(({ id }) => id)
+    await cambiar({ enfocar: '#titulo' })
+    scrollTo(0, 0)
+  })
+  for (const { photo, name, month, engine } of cars) {
+    const side = nodo('span', '', 'lado')
+    const cost = nodo('b', soles(month))
+    cost.append(nodo('span', ' al mes'))
+    side.append(imagen(photo), nodo('strong', name), cost, nodo('small', engine))
+    button.append(side)
+  }
+  button.append(nodo('span', winner ? `Gasta menos: ${winner}` : 'Gastan casi lo mismo', 'veredicto'))
+  item.append(button)
+  return item
+}
+
 // --- Resultado ---
 
 function pintarAuto(car, index, top, total, result) {
@@ -268,6 +294,7 @@ function pintarAuto(car, index, top, total, result) {
   const fact = (name, value) => { const row = nodo('div'); row.append(nodo('dt', name), nodo('dd', value)); facts.append(row) }
   const cambio = efecto(result, car)
   if (cambio) fact(...cambio)
+  fact('Llenar el tanque', car.tank ? tanque(car) : 'Sin dato: no encontramos cuánto entra en su tanque')
   fact('Al año', `Unos ${soles(car.year)}`)
   fact('Margen del estimado, al mes', `Entre ${soles(car.monthLow)} y ${soles(car.monthHigh)}`)
   fact('Rinde', `Unos ${car.kmPerGallon} km por galón de ${car.fuel === 'diesel' ? 'diésel' : 'gasolina'}`)
@@ -283,14 +310,11 @@ function pintarAuto(car, index, top, total, result) {
 }
 
 function pintarPrecios({ reference: ref, margin }) {
-  const range = ({ min, max }) => `${min.toFixed(2)} a ${max.toFixed(2)}`
+  const range = ({ min, max }) => `S/ ${min.toFixed(2)} y S/ ${max.toFixed(2)}`
   $('margen').textContent = margin
-  $('gasolina').placeholder = ref.gasolina.reference.toFixed(2)
-  $('diesel').placeholder = ref.diesel.reference.toFixed(2)
-  $('ayuda-gasolina').textContent = `En ${ref.place}, regular de ${range(ref.gasolina)} y premium de ${range(ref.premium)}`
-  $('ayuda-diesel').textContent = `En ${ref.place}, de ${range(ref.diesel)}`
   const date = new Date(`${ref.date}T12:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })
-  $('precios').textContent = `Precio inicial: punto medio entre el grifo más barato y el más caro de ${ref.place} al ${date}. Fuente: ${ref.source}, citado por Infobae.`
+  const detalle = ({ reference, ...item }) => `S/ ${reference.toFixed(2)} por galón (la mayoría de grifos, entre ${range(item)})`
+  $('precios').textContent = `Usamos el precio promedio de los grifos ${ref.place === 'Perú' ? 'del Perú' : `de ${ref.place}`} al ${date}, que se actualiza cada día: gasolina regular a ${detalle(ref.gasolina)} y diésel a ${detalle(ref.diesel)}. Fuente: ${ref.source}.`
 }
 
 let ultimo
@@ -305,9 +329,6 @@ function pintar(result) {
   const top = Math.max(...cars.map((car) => car.month), 1)
   $('autos').replaceChildren(...cars.map((car, index) => pintarAuto(car, index, top, cars.length, result)))
   $('cuerpo').className = varios ? 'varios' : ''
-  // Solo se pide el precio del combustible que usan los autos elegidos.
-  $('campo-gasolina').hidden = !cars.some(({ fuel }) => fuel === 'gasolina')
-  $('campo-diesel').hidden = !cars.some(({ fuel }) => fuel === 'diesel')
   $('comparar').hidden = cars.length >= MAX
   $('lleno').hidden = cars.length < MAX
   $('sugeridos').hidden = !suggestions
@@ -316,7 +337,7 @@ function pintar(result) {
     $('sugeridos').querySelector('ul').replaceChildren(...suggestions.cars.map((car) => tarjeta({ ...car, top: 'Agregar', detail: car.engine })))
     $('sugeridos').querySelector(':scope > small').textContent = `Segmento ${suggestions.segment}. Primero los más parecidos y más vendidos en Perú, según la AAP.`
   }
-  $('condiciones').firstChild.textContent = `Calculado con ${condiciones(result)}. `
+  $('condiciones').firstChild.textContent = `Calculado con ${condiciones(result)}. ${precioUsado(result)}. `
   const text = `${lista.format(cars.map((car) => `${car.name} ${car.engine}: unos ${soles(car.month)} al mes`))} en combustible. Calculado con ${condiciones(result)}.`
   $('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${text} Míralo aquí: ${location.href}`)}`
 }
@@ -338,7 +359,7 @@ function leerDireccion() {
   estado.pagina = PAGINAS.includes(pagina) ? pagina : ''
   estado.autos = estado.pagina ? [] : unicos((params.get('autos') ?? '').split(',').filter(Boolean)).slice(0, MAX)
   for (const key of Object.keys(INICIAL)) estado[key] = params.get(key) ?? INICIAL[key]
-  for (const key of ['km', 'gasolina', 'diesel']) $(key).value = estado[key]
+  $('km').value = estado.km
 }
 
 let turno = 0
@@ -401,10 +422,10 @@ async function irA(pagina) {
   scrollTo(0, 0)
 }
 
-// Una consulta nueva empieza de cero: también vuelve al recorrido y a los precios iniciales.
+// Una consulta nueva empieza de cero: también vuelve al recorrido inicial.
 $('nueva').addEventListener('click', async () => {
   Object.assign(estado, INICIAL)
-  for (const key of ['km', 'gasolina', 'diesel']) $(key).value = estado[key]
+  $('km').value = estado.km
   await irA('')
   $('buscador-inicio-texto').focus()
 })
@@ -428,7 +449,7 @@ $('cambiar').addEventListener('click', () => { $('ajustes').scrollIntoView({ beh
 
 let pausa
 const ajustar = () => { history.replaceState(null, '', direccion()); mostrar() }
-for (const id of ['km', 'gasolina', 'diesel']) $(id).addEventListener('input', () => { estado[id] = $(id).value; clearTimeout(pausa); pausa = setTimeout(ajustar, 250) })
+$('km').addEventListener('input', () => { estado.km = $('km').value; clearTimeout(pausa); pausa = setTimeout(ajustar, 250) })
 for (const group of document.querySelectorAll('[data-campo]')) group.addEventListener('click', ({ target }) => {
   if (target.tagName !== 'BUTTON') return
   estado[group.dataset.campo] = target.value
@@ -439,12 +460,14 @@ for (const group of document.querySelectorAll('[data-campo]')) group.addEventLis
 leerDireccion()
 mostrar()
 motor.then((listo) => {
-  const { brands, models, engines, pesos, top, credits } = listo.inicio()
+  const { brands, models, engines, pesos, tanques, top, credits } = listo.inicio()
   // La nota de precios se ve también en el inicio.
   if (!estado.autos.length) pintarPrecios(listo.calcular())
   $('cuantos').textContent = `${models} modelos de ${brands.length} marcas, con ${engines} combinaciones de motor y combustible`
   $('pesos').textContent = `Así tenemos el de ${pesos} de los ${engines} motores. En los demás lo estimamos con su peso bruto o su tamaño, y lo indicamos en el resultado.`
+  $('tanques').textContent = `Tenemos la de ${tanques} de los ${engines} motores; en los demás lo decimos.`
   $('nota-autos').textContent = `${models} modelos nuevos de ${brands.length} marcas en Perú`
+  $('comparaciones').replaceChildren(...listo.comparaciones().map(comparacion))
   $('vendidos').replaceChildren(...top.map((car) => tarjeta({ ...car, top: car.segment, detail: car.engine })))
   $('marcas').replaceChildren(...brands.map(({ name, models: count }) => {
     const item = nodo('li')
@@ -461,6 +484,6 @@ motor.then((listo) => {
     return item
   }))
 }).catch(() => {
-  for (const part of $('vendidos').parentElement.children) part.hidden = true
+  $('vendidos').parentElement.hidden = true
   fallo('No pudimos cargar los autos. Revisa tu conexión y recarga la página.')
 })

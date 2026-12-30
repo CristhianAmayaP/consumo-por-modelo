@@ -1,0 +1,31 @@
+# Todos los días guarda en precios.json el precio promedio del galón. Corre en el repositorio público consumo-por-modelo.
+name: Precio del combustible
+on:
+  schedule:
+    # 8:40 a. m. y 2:40 p. m. en Perú; la segunda es por si la primera falla.
+    - cron: '40 13,19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: precios
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: node .github/actualizar-precios.mjs precios.json
+      - name: Guardar y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add precios.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Precios del combustible al $(jq -r .date precios.json)"
+          git pull --rebase
+          git push
+          # Lo que sube este flujo no vuelve a publicar la página por sí solo.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

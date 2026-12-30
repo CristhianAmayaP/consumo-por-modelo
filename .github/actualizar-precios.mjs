@@ -1,0 +1,114 @@
+// Saca el precio promedio del galón en Perú del registro de Osinergmin y lo guarda en precios.json.
+// Es la lista que los grifos reportan y que Facilito muestra. No necesita instalar nada (Node 20).
+//   node actualizar-precios.mjs precios.json [archivo.xlsx]
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import { inflateRawSync } from 'node:zlib'
+
+const PAGINA = 'https://www.osinergmin.gob.pe/empresas/hidrocarburos/scop/documentos-scop'
+const archivo = (year) => `https://www.osinergmin.gob.pe/seccion/centro_documental/hidrocarburos/SCOP/SCOP-DOCS/${year}/Registro-precios/Ultimos-Precios-Registrados-EVPC.xlsx`
+const PRODUCTOS = {
+  gasolina: { label: 'Gasohol regular', nombre: 'GASOHOL REGULAR' },
+  premium: { label: 'Gasohol premium', nombre: 'GASOHOL PREMIUM' },
+  diesel: { label: 'Diésel B5 S-50 UV', nombre: 'DIESEL B5 S-50 UV' },
+}
+const MINIMO_GRIFOS = 1000
+const CAMBIO_MAXIMO = 0.25
+
+/** Archivos de un .zip, por nombre. */
+function descomprimir(zip) {
+  let fin = zip.length - 22
+  while (fin >= 0 && zip.readUInt32LE(fin) !== 0x06054b50) fin--
+  if (fin < 0) throw new Error('Osinergmin no devolvió un Excel')
+  const files = new Map()
+  let at = zip.readUInt32LE(fin + 16)
+  for (let left = zip.readUInt16LE(fin + 10); left > 0; left--) {
+    const method = zip.readUInt16LE(at + 10)
+    const size = zip.readUInt32LE(at + 20)
+    const name = zip.toString('utf8', at + 46, at + 46 + zip.readUInt16LE(at + 28))
+    const local = zip.readUInt32LE(at + 42)
+    const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28)
+    files.set(name, () => {
+      const data = zip.subarray(start, start + size)
+      return (method ? inflateRawSync(data) : data).toString('utf8')
+    })
+    at += 46 + zip.readUInt16LE(at + 28) + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32)
+  }
+  return files
+}
+
+const texto = (xml) => xml.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
+
+/** Filas de la primera hoja, con los títulos de la primera fila como nombres. */
+export function leerExcel(buffer) {
+  const files = descomprimir(buffer)
+  const strings = [...(files.get('xl/sharedStrings.xml')?.() ?? '').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(([, xml]) => texto(xml))
+  const hoja = [...files.keys()].filter((name) => /^xl\/worksheets\/[^/]+\.xml$/.test(name)).sort()[0]
+  if (!hoja) throw new Error('El Excel de Osinergmin no tiene hojas')
+  const filas = [...files.get(hoja)().matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)].map(([, row]) => {
+    const cells = {}
+    for (const [, column, attributes, inside = ''] of row.matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const value = texto(/<v>([\s\S]*?)<\/v>/.exec(inside)?.[1] ?? inside)
+      cells[column] = /\bt="s"/.test(attributes) ? strings[value] : value
+    }
+    return cells
+  })
+  const titulos = Object.entries(filas.shift() ?? {})
+  return filas.map((cells) => Object.fromEntries(titulos.map(([column, title]) => [title, cells[column]])))
+}
+
+const dosDecimales = (value) => Math.round(value * 100) / 100
+
+/** Promedio simple entre grifos. min y max dejan fuera al 5 % más barato y al 5 % más caro. */
+export function resumir(filas, { minimo = MINIMO_GRIFOS } = {}) {
+  const precios = {}
+  let ultimo = 0
+  for (const [clave, { label, nombre }] of Object.entries(PRODUCTOS)) {
+    const validas = filas.filter((fila) => fila.PRODUCTO?.trim().toUpperCase() === nombre
+      && fila.PRODUCTO_ACTIVO === 'SI' && /^gal/i.test(fila.UNIDAD ?? '') && Number(fila.PRECIO_VENTA) > 0)
+    if (validas.length < minimo) throw new Error(`Solo hay ${validas.length} grifos con ${label}; no parece la lista completa`)
+    const todos = validas.map((fila) => Number(fila.PRECIO_VENTA)).sort((a, b) => a - b)
+    const mediana = todos[Math.floor(todos.length / 2)]
+    // Hay errores de digitación, como S/ 2 por galón: no cuentan los que se alejan más de la mitad.
+    const buenos = todos.filter((price) => price > mediana * 0.5 && price < mediana * 1.5)
+    const corte = (share) => buenos[Math.round((buenos.length - 1) * share)]
+    precios[clave] = {
+      label, min: corte(0.05), max: corte(0.95),
+      reference: dosDecimales(buenos.reduce((sum, price) => sum + price, 0) / buenos.length), grifos: buenos.length,
+    }
+    for (const fila of validas) ultimo = Math.max(ultimo, Number(fila.FCHA_REGISTRO) || 0)
+  }
+  if (!ultimo) throw new Error('El Excel de Osinergmin no trae fechas')
+  // Excel cuenta los días desde el 30-12-1899; la fecha ya viene en hora de Perú.
+  const date = new Date(Date.UTC(1899, 11, 30) + Math.floor(ultimo) * 86400000).toISOString().slice(0, 10)
+  return { ...precios, place: 'Perú', date, source: 'Osinergmin, los precios que muestra Facilito', url: PAGINA }
+}
+
+/** Si un precio salta de golpe, algo cambió en el Excel: mejor quedarse con el anterior y avisar. */
+export function revisar(nuevo, anterior) {
+  if (!anterior) return
+  if (nuevo.date < anterior.date) throw new Error(`La lista es del ${nuevo.date}, más antigua que la guardada (${anterior.date})`)
+  for (const clave of Object.keys(PRODUCTOS)) {
+    const cambio = nuevo[clave].reference / anterior[clave].reference - 1
+    if (Math.abs(cambio) > CAMBIO_MAXIMO) throw new Error(`${nuevo[clave].label} pasó de ${anterior[clave].reference} a ${nuevo[clave].reference}; revísalo a mano`)
+  }
+}
+
+async function descargar() {
+  const year = Number(new Intl.DateTimeFormat('en', { timeZone: 'America/Lima', year: 'numeric' }).format(new Date()))
+  // La carpeta lleva el año; los primeros días de enero puede que solo exista la anterior.
+  for (const url of [archivo(year), archivo(year - 1)]) {
+    const response = await fetch(url, { signal: AbortSignal.timeout(120000) })
+    if (response.ok) return Buffer.from(await response.arrayBuffer())
+    if (response.status !== 404) throw new Error(`Osinergmin respondió ${response.status}`)
+  }
+  throw new Error('No está el Excel de precios de Osinergmin; quizá cambió de dirección')
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [destino = 'precios.json', local] = process.argv.slice(2)
+  const nuevo = resumir(leerExcel(local ? readFileSync(local) : await descargar()))
+  revisar(nuevo, existsSync(destino) ? JSON.parse(readFileSync(destino, 'utf8')) : null)
+  writeFileSync(destino, `${JSON.stringify(nuevo, null, 1)}\n`)
+  console.log(`Precios al ${nuevo.date}: ${Object.keys(PRODUCTOS).map((clave) => `${nuevo[clave].label} S/ ${nuevo[clave].reference}`).join(', ')}`)
+}

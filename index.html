@@ -8,7 +8,7 @@
   <meta name="description" content="Busca un auto nuevo vendido en Perú y mira cuánto gastarías en combustible al mes y al año.">
   <link rel="icon" href="marca/icono.svg" type="image/svg+xml">
   <link rel="preload" href="marca/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="estilos.css?v=6aeb71c99b">
+  <link rel="stylesheet" href="estilos.css?v=429e1634bd">
 </head>
 <body>
   <header id="barra">
@@ -35,6 +35,9 @@
         <p class="nota">Estimado para <span id="nota-autos">autos nuevos en Perú</span>. Gratis y sin registro.</p>
       </div>
       <div class="pagina">
+        <h2>Compara y mira cuál gasta menos</h2>
+        <p class="sub">Ejemplos entre rivales y entre motores del mismo modelo, con el mismo recorrido. Cambian cada vez que entras.</p>
+        <ul id="comparaciones"></ul>
         <h2>Cuánto gastan los más vendidos</h2>
         <p class="sub">Al mes, con 1,000 km mitad ciudad y mitad carretera, sin aire acondicionado y con 2 personas. El más vendido de cada segmento entre los modelos de esta página, según la AAP.</p>
         <ul id="vendidos" class="tarjetas"></ul>
@@ -90,8 +93,6 @@
               <button type="button" value="0">Sin carga</button><button type="button" value="50">50 kg</button><button type="button" value="100">100 kg</button>
             </div>
           </div>
-          <div class="campo" id="campo-gasolina"><label for="gasolina">Gasolina, soles por galón</label><input id="gasolina" type="number" inputmode="decimal" min="1" max="100" step="0.1" aria-describedby="ayuda-gasolina"><small id="ayuda-gasolina"></small></div>
-          <div class="campo" id="campo-diesel"><label for="diesel">Diésel, soles por galón</label><input id="diesel" type="number" inputmode="decimal" min="1" max="100" step="0.1" aria-describedby="ayuda-diesel"><small id="ayuda-diesel"></small></div>
         </section>
       </div>
       <section id="comparar" aria-labelledby="comparar-titulo">
@@ -108,7 +109,7 @@
       <ol class="pasos">
         <li><h2>Busca el auto</h2><p>Escribe la marca o el modelo. Si no lo tienes claro, mira la lista de <a href="?pagina=marcas" data-pagina="marcas">marcas</a>.</p></li>
         <li><h2>Elige el motor y el combustible</h2><p>Un mismo modelo puede venir con motores distintos, por ejemplo 2.0 gasolina o 1.8 híbrido. No necesitas saber la versión.</p></li>
-        <li><h2>Ajústalo a tu recorrido</h2><p>Pon cuántos kilómetros haces al mes, si manejas más en ciudad o en carretera, si usas aire acondicionado, cuántas personas van, cuánta carga llevas y el precio de tu grifo.</p></li>
+        <li><h2>Ajústalo a tu recorrido</h2><p>Pon cuántos kilómetros haces al mes, si manejas más en ciudad o en carretera, si usas aire acondicionado, cuántas personas van y cuánta carga llevas. El combustible y su precio ya los ponemos nosotros.</p></li>
         <li><h2>Compáralo</h2><p>Agrega hasta cuatro autos. Te sugerimos rivales del mismo segmento, y también puedes comparar dos motores del mismo modelo.</p></li>
         <li><h2>Guárdalo o compártelo</h2><p>Descarga el resultado en PDF, envíalo por WhatsApp o copia el enlace, que abre el mismo cálculo.</p></li>
       </ol>
@@ -124,6 +125,8 @@
       <p>En el Perú no hay una tabla oficial que mida a todos los autos por igual. Por eso partimos de las mediciones de <a href="https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular">Inmetro</a>, el organismo oficial de Brasil, en su tabla de 2026. Usamos 49 versiones que comparten motor con autos vendidos aquí.</p>
       <h2>El peso de los autos</h2>
       <p>Usamos el peso neto que publica la marca en su ficha. En algunos modelos lo tomamos de la ficha del mismo auto en Brasil. <span id="pesos"></span></p>
+      <h2>El tanque</h2>
+      <p>La capacidad sale de las fichas de las marcas. Cuando la ficha no la trae, usamos la del mismo modelo en Autocosmos o en la web de la marca en otro país. <span id="tanques"></span></p>
       <h2>El aire acondicionado y la carga</h2>
       <p>El efecto del aire sale de <a href="https://fleetworld.co.uk/impact-of-air-conditioning-on-fuel-economy-is-doubled-for-hybrid-vehicles/">pruebas en la calle de Emissions Analytics</a> con más de 100 autos. El de la carga, de <a href="https://www.fueleconomy.gov/feg/driveHabits.jsp">fueleconomy.gov</a>, la web oficial de Estados Unidos.</p>
       <h2>El precio del combustible</h2>
@@ -139,11 +142,13 @@
 
     <article id="pagina-calculo" class="pagina texto" hidden>
       <h1 tabindex="-1">Cómo lo calculamos</h1>
-      <p class="entrada">Estimamos cuánto rinde el auto y lo llevamos a tu recorrido y al precio de tu grifo.</p>
+      <p class="entrada">Estimamos cuánto rinde el auto y lo llevamos a tu recorrido y al precio del combustible.</p>
       <h2>Primero, cuánto rinde</h2>
       <p>Miramos lo que más influye en el gasto: la potencia del motor, el peso del auto y si es a gasolina, diésel o híbrido. Con autos ya medidos por Inmetro ajustamos cuánto pesa cada cosa, en ciudad y en carretera.</p>
       <h2>Después, cuánto cuesta</h2>
       <p>Dividimos tus kilómetros entre lo que rinde y multiplicamos por el precio del galón. Por ejemplo, si haces 1,000 km al mes en un auto que rinde 50 km por galón, usas 20 galones. A S/ 19 cada uno, son S/ 380 al mes.</p>
+      <h2>Con cuánto se llena el tanque</h2>
+      <p>Multiplicamos la capacidad del tanque por el precio del galón. Es el costo de llenarlo desde vacío. También te decimos para cuántos kilómetros alcanza con tu recorrido.</p>
       <h2>Aire, personas y carga</h2>
       <p>El cálculo parte de un auto con el aire apagado y dos personas, como en las pruebas de laboratorio. Si cambias eso, el gasto se ajusta:</p>
       <ul>
@@ -174,6 +179,6 @@
     </div>
   </footer>
   <p id="hecho" role="status"></p>
-  <script type="module" src="app.js?v=6aeb71c99b"></script>
+  <script type="module" src="app.js?v=429e1634bd"></script>
 </body>
 </html>

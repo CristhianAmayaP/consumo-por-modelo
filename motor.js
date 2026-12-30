@@ -5,6 +5,8 @@
 const LITERS_PER_GALLON = 3.785
 const MAX = 4
 const RIVALES = 3
+// De cuántos de los modelos más vendidos salen las comparaciones del inicio.
+const POPULARES = 40
 const CUANTOS = 8
 const CUANTOS_MARCA = 60
 // Hasta aquí la búsqueda apunta a un modelo (y no a una marca), y se muestran sus rivales.
@@ -57,10 +59,8 @@ const round = (value, step) => Math.round(value / step) * step
 export function fuelCosts(cars, params, { precios, margen: margin }) {
   const km = clamp(params.km, 50, 20000, 1000)
   const cityShare = clamp(params.city, 0, 100, 50) / 100
-  const prices = {
-    gasolina: clamp(params.gasolina, 1, 100, precios.gasolina.reference),
-    diesel: clamp(params.diesel, 1, 100, precios.diesel.reference),
-  }
+  // Cada auto ya dice qué combustible usa; el precio del galón sale de los datos.
+  const prices = { gasolina: precios.gasolina.reference, diesel: precios.diesel.reference }
   const aire = params.aire === '1' || params.aire === true
   const personas = Math.round(clamp(params.personas, 1, 7, PERSONAS))
   const carga = Math.round(clamp(params.carga, 0, 500, 0))
@@ -69,6 +69,7 @@ export function fuelCosts(cars, params, { precios, margen: margin }) {
     const menos = aire ? AIRE[car.hibrido ? 'hibrido' : car.combustible] : { ciudad: 0, carretera: 0 }
     const extra = 1 + (POR_PESO * ((personas - PERSONAS) * KILOS_PERSONA + carga)) / car.peso
     const liters = km * extra * (cityShare / (car.ciudad * (1 - menos.ciudad)) + (1 - cityShare) / (car.carretera * (1 - menos.carretera)))
+    const gallons = car.tanque && car.tanque / LITERS_PER_GALLON
     const cost = (liters / LITERS_PER_GALLON) * prices[car.combustible]
     return {
       id: car.id,
@@ -85,18 +86,22 @@ export function fuelCosts(cars, params, { precios, margen: margin }) {
       monthHigh: round(cost * (1 + margin), 10),
       year: round(cost * 12, 100),
       declared: car.declarado ?? null,
+      // Tanque vacío a lleno, y los kilómetros que alcanza con el recorrido elegido.
+      tank: gallons ? { gallons, cost: Math.round(gallons * prices[car.combustible]), km: round((gallons * LITERS_PER_GALLON * km) / liters, 10) } : null,
     }
   })
   return { km, city: Math.round(cityShare * 100), aire, personas, carga, prices, reference: precios, margin: Math.round(margin * 100), cars: results, summary: summarize(results, margin) }
 }
+
+const gastaMenos = (uno, otro, margin) => otro.year * (1 - margin) > uno.year
 
 // Solo se nombra un ganador si la diferencia supera el margen del estimado.
 function summarize(cars, margin) {
   const known = cars.filter((car) => car.month != null).sort((a, b) => a.year - b.year)
   if (known.length < 2) return null
   const [first, second] = known
-  if (second.year * (1 - margin) <= first.year) {
-    return known.at(-1).year * (1 - margin) <= first.year
+  if (!gastaMenos(first, second, margin)) {
+    return !gastaMenos(first, known.at(-1), margin)
       ? 'Gastarían casi lo mismo: la diferencia es menor que el margen del estimado.'
       : 'Los de menor gasto quedan muy parejos: su diferencia es menor que el margen del estimado.'
   }
@@ -108,6 +113,12 @@ function summarize(cars, margin) {
 export function condiciones({ km, city, aire, personas, carga }) {
   const ruta = city === 50 ? 'mitad ciudad y mitad carretera' : `${city} % en ciudad y ${100 - city} % en carretera`
   return `${km.toLocaleString('en-US')} km al mes, ${ruta}, ${aire ? 'con' : 'sin'} aire acondicionado, ${personas === 1 ? '1 persona' : `${personas} personas`} y ${carga ? `${carga} kg de carga` : 'sin carga'}`
+}
+
+/** El precio del galón de los combustibles que usan los autos elegidos. */
+export function precioUsado({ cars, prices }) {
+  const usados = [...new Set(cars.map(({ fuel }) => fuel))].map((fuel) => `${fuel === 'diesel' ? 'diésel' : 'gasolina regular'} a S/\u00a0${prices[fuel].toFixed(2)}`)
+  return `Precio por galón: ${usados.join(' y ')}`
 }
 
 /** Cuánto cambia el gasto de un auto por esas condiciones, o nada si son las iniciales: [por qué, cuánto]. */
@@ -144,11 +155,38 @@ export function crearMotor(datos) {
       .filter(({ grupo, marca }) => !usados.has(grupo) && !marcas.has(marca) && marcas.add(marca)).slice(0, RIVALES)
   }
 
+  /**
+   * Comparaciones para el inicio, distintas cada vez y sin repetir modelos: una con un ganador claro (dos
+   * motores del mismo modelo, o rivales) y el resto entre autos muy vendidos y sus rivales.
+   */
+  function comparaciones(cuantas, azar) {
+    const mezclar = (list) => list.map((item) => [azar(), item]).sort(([a], [b]) => a - b).map(([, item]) => item)
+    const par = (a, b) => {
+      const [menos, mas] = costos([a, b], {}).cars.sort((x, y) => x.year - y.year)
+      const winner = gastaMenos(menos, mas, datos.margen) ? (a.grupo === b.grupo ? menos.engine : menos.name) : null
+      return { autos: [a, b], winner }
+    }
+    const conRival = (grupos) => mezclar(grupos).flatMap(({ motores: [auto] }) => mezclar(rivales([auto])).map((rival) => par(auto, rival)))
+    const claros = mezclar([...modelos.filter(({ motores }) => motores.length > 1).map(({ motores }) => par(motores.at(-1), motores[0])), ...conRival(modelos)].filter(({ winner }) => winner))
+    const usados = new Set()
+    const elegir = (list, max) => list.filter(({ autos: dos }) => {
+      if (max <= 0 || dos.some(({ grupo }) => usados.has(grupo))) return false
+      for (const { grupo } of dos) usados.add(grupo)
+      max -= 1
+      return true
+    })
+    const primera = elegir(claros, 1)
+    return [...primera, ...elegir(conRival(modelos.slice(0, POPULARES)), cuantas - primera.length)]
+      .map(({ autos: dos, winner }) => ({ cars: tarjetas(dos, {}), winner }))
+  }
+
   return {
+    comparaciones: (cuantas = 3, azar = Math.random) => comparaciones(cuantas, azar),
     inicio: () => ({
       brands: [...new Set(modelos.map(({ marca }) => marca))].sort((a, b) => a.localeCompare(b, 'es')).map((name) => ({ name, models: modelos.filter(({ marca }) => marca === name).length })),
       models: modelos.length,
       engines: autos.length,
+      tanques: autos.filter((auto) => auto.tanque).length,
       pesos: autos.filter((auto) => !auto.pesoEstimado).length,
       top: tarjetas(datos.portada.map((index) => modelos[index].motores[0]), {}).map((car, i) => ({ ...car, segment: modelos[datos.portada[i]].segmento })),
       credits: datos.creditos,

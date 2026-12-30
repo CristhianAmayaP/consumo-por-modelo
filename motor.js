@@ -39,6 +39,18 @@ const clamp = (value, low, high, fallback) => {
   const number = Number(value)
   return value === undefined || value === '' || !Number.isFinite(number) ? fallback : Math.min(Math.max(number, low), high)
 }
+// Los estimados parten de pruebas con el aire apagado y 136 kg a bordo, unas dos personas (NBR 6601).
+const PERSONAS = 2
+const KILOS_PERSONA = 68
+// Cuánto baja el rendimiento con el aire encendido todo el tiempo. Emissions Analytics, más de 100 autos en la calle.
+const AIRE = {
+  gasolina: { ciudad: 0.051, carretera: 0.027 },
+  diesel: { ciudad: 0.064, carretera: 0.033 },
+  hibrido: { ciudad: 0.093, carretera: 0.028 },
+}
+// Cada 45 kg más suben el gasto cerca de 1 % en un auto de 1,600 kg, y más en uno liviano (fueleconomy.gov).
+const POR_PESO = 0.35
+
 const round = (value, step) => Math.round(value / step) * step
 
 /** Gasto mensual y anual de cada auto para un recorrido y unos precios por galón. */
@@ -49,14 +61,21 @@ export function fuelCosts(cars, params, { precios, margen: margin }) {
     gasolina: clamp(params.gasolina, 1, 100, precios.gasolina.reference),
     diesel: clamp(params.diesel, 1, 100, precios.diesel.reference),
   }
+  const aire = params.aire === '1' || params.aire === true
+  const personas = Math.round(clamp(params.personas, 1, 7, PERSONAS))
+  const carga = Math.round(clamp(params.carga, 0, 500, 0))
   const results = cars.map((car) => {
-    const liters = km * (cityShare / car.ciudad + (1 - cityShare) / car.carretera)
+    const menos = aire ? AIRE[car.hibrido ? 'hibrido' : car.combustible] : { ciudad: 0, carretera: 0 }
+    const extra = 1 + (POR_PESO * ((personas - PERSONAS) * KILOS_PERSONA + carga)) / car.peso
+    const liters = km * extra * (cityShare / (car.ciudad * (1 - menos.ciudad)) + (1 - cityShare) / (car.carretera * (1 - menos.carretera)))
     const cost = (liters / LITERS_PER_GALLON) * prices[car.combustible]
     return {
       id: car.id,
       name: `${car.marca} ${car.modelo}`,
       engine: car.nombre,
       fuel: car.combustible,
+      weight: car.peso,
+      weightEstimated: Boolean(car.pesoEstimado),
       kmPerGallon: Math.round((km / liters) * LITERS_PER_GALLON),
       month: round(cost, 10),
       monthLow: round(cost * (1 - margin), 10),
@@ -65,7 +84,7 @@ export function fuelCosts(cars, params, { precios, margen: margin }) {
       declared: car.declarado ?? null,
     }
   })
-  return { km, city: Math.round(cityShare * 100), prices, reference: precios, margin: Math.round(margin * 100), cars: results, summary: summarize(results, margin) }
+  return { km, city: Math.round(cityShare * 100), aire, personas, carga, prices, reference: precios, margin: Math.round(margin * 100), cars: results, summary: summarize(results, margin) }
 }
 
 // Solo se nombra un ganador si la diferencia supera el margen del estimado.
@@ -80,6 +99,12 @@ function summarize(cars, margin) {
   }
   const name = known.some((car) => car !== first && car.name === first.name) ? `${first.name} ${first.engine}` : first.name
   return `El ${name} es el que menos gastaría: unos S/ ${(second.year - first.year).toLocaleString('en-US')} menos al año que el siguiente.`
+}
+
+/** Con qué se calculó, en una frase: siempre se muestra junto al resultado. */
+export function condiciones({ km, city, aire, personas, carga }) {
+  const ruta = city === 50 ? 'mitad ciudad y mitad carretera' : `${city} % en ciudad y ${100 - city} % en carretera`
+  return `${km.toLocaleString('en-US')} km al mes, ${ruta}, ${aire ? 'con' : 'sin'} aire acondicionado, ${personas === 1 ? '1 persona' : `${personas} personas`} y ${carga ? `${carga} kg de carga` : 'sin carga'}`
 }
 
 /** Prepara lo que hizo src/publicar.js y devuelve lo que usa la página. */
@@ -113,6 +138,7 @@ export function crearMotor(datos) {
       brands: [...new Set(modelos.map(({ marca }) => marca))].sort((a, b) => a.localeCompare(b, 'es')).map((name) => ({ name, models: modelos.filter(({ marca }) => marca === name).length })),
       models: modelos.length,
       engines: autos.length,
+      pesos: autos.filter((auto) => !auto.pesoEstimado).length,
       top: tarjetas(datos.portada.map((index) => modelos[index].motores[0]), {}).map((car, i) => ({ ...car, segment: modelos[datos.portada[i]].segmento })),
       credits: datos.creditos,
     }),

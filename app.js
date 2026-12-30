@@ -1,12 +1,12 @@
 // Busca, elige y muestra; el cálculo está en motor.js.
 // Los autos y el recorrido van en la dirección, para compartir el resultado y para que funcione "Atrás".
-import { crearMotor } from './motor.js'
-import { crearPdf, rango } from './pdf.js'
+import { condiciones, crearMotor } from './motor.js'
+import { crearPdf, peso, rango } from './pdf.js'
 
 const $ = (id) => document.getElementById(id)
 const soles = (value) => `S/\u00a0${value.toLocaleString('en-US')}`
 const MAX = 4
-const INICIAL = { km: '1000', city: '50', gasolina: '', diesel: '' }
+const INICIAL = { km: '1000', city: '50', aire: '0', personas: '2', carga: '0', gasolina: '', diesel: '' }
 const PAGINAS = ['como-funciona', 'datos', 'calculo', 'marcas']
 const TITULO = document.title
 const estado = { autos: [], pagina: '', ...INICIAL }
@@ -40,7 +40,7 @@ const motor = fetch('datos.json').then((response) => {
   if (!response.ok) throw new Error()
   return response.json()
 }).then(crearMotor)
-const recorrido = () => ({ km: estado.km, city: estado.city, gasolina: estado.gasolina, diesel: estado.diesel })
+const recorrido = () => Object.fromEntries(Object.keys(INICIAL).map((key) => [key, estado[key]]))
 function fallo(text) {
   $('error').textContent = text ?? ''
   $('error').hidden = !text
@@ -266,6 +266,7 @@ function pintarAuto(car, index, top, total) {
   fact('Al año', `Unos ${soles(car.year)}`)
   fact('Margen del estimado, al mes', `Entre ${soles(car.monthLow)} y ${soles(car.monthHigh)}`)
   fact('Rinde', `Unos ${car.kmPerGallon} km por galón de ${car.fuel === 'diesel' ? 'diésel' : 'gasolina'}`)
+  fact('Peso', peso(car))
   if (car.declared) fact('Declara la marca', `${rango(car.declared.city)} km por galón en ciudad y ${rango(car.declared.highway)} en carretera`)
   item.append(facts)
   if (total > 1) {
@@ -310,7 +311,8 @@ function pintar(result) {
     $('sugeridos').querySelector('ul').replaceChildren(...suggestions.cars.map((car) => tarjeta({ ...car, top: 'Agregar', detail: car.engine })))
     $('sugeridos').querySelector(':scope > small').textContent = `Segmento ${suggestions.segment}. Primero los más parecidos y más vendidos en Perú, según la AAP.`
   }
-  const text = `${lista.format(cars.map((car) => `${car.name} ${car.engine}: unos ${soles(car.month)} al mes`))} en combustible, con ${result.km.toLocaleString('en-US')} km al mes.`
+  $('condiciones').firstChild.textContent = `Calculado con ${condiciones(result)}. `
+  const text = `${lista.format(cars.map((car) => `${car.name} ${car.engine}: unos ${soles(car.month)} al mes`))} en combustible. Calculado con ${condiciones(result)}.`
   $('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${text} Míralo aquí: ${location.href}`)}`
 }
 
@@ -417,6 +419,8 @@ $('copiar').addEventListener('click', async () => {
 })
 addEventListener('popstate', () => { leerDireccion(); mostrar() })
 
+$('cambiar').addEventListener('click', () => { $('ajustes').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }); $('km').focus({ preventScroll: true }) })
+
 let pausa
 const ajustar = () => { history.replaceState(null, '', direccion()); mostrar() }
 for (const id of ['km', 'gasolina', 'diesel']) $(id).addEventListener('input', () => { estado[id] = $(id).value; clearTimeout(pausa); pausa = setTimeout(ajustar, 250) })
@@ -430,10 +434,11 @@ for (const group of document.querySelectorAll('[data-campo]')) group.addEventLis
 leerDireccion()
 mostrar()
 motor.then((listo) => {
-  const { brands, models, engines, top, credits } = listo.inicio()
+  const { brands, models, engines, pesos, top, credits } = listo.inicio()
   // La nota de precios se ve también en el inicio.
   if (!estado.autos.length) pintarPrecios(listo.calcular())
   $('cuantos').textContent = `${models} modelos de ${brands.length} marcas, con ${engines} combinaciones de motor y combustible`
+  $('pesos').textContent = `Así tenemos el de ${pesos} de los ${engines} motores. En los demás lo estimamos con su peso bruto o su tamaño, y lo indicamos en el resultado.`
   $('nota-autos').textContent = `${models} modelos nuevos de ${brands.length} marcas en Perú`
   $('vendidos').replaceChildren(...top.map((car) => tarjeta({ ...car, top: car.segment, detail: car.engine })))
   $('marcas').replaceChildren(...brands.map(({ name, models: count }) => {

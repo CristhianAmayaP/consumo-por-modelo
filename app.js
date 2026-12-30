@@ -1,7 +1,7 @@
 // Busca, elige y muestra; el cálculo está en motor.js.
 // Los autos y el recorrido van en la dirección, para compartir el resultado y para que funcione "Atrás".
-import { condiciones, crearMotor, efecto, precioUsado } from './motor.js?v=429e1634bd'
-import { crearPdf, peso, rango, tanque } from './pdf.js?v=429e1634bd'
+import { condiciones, crearMotor, efecto, precioUsado } from './motor.js?v=fade76885b'
+import { crearPdf, peso, rango, tanque } from './pdf.js?v=fade76885b'
 
 const $ = (id) => document.getElementById(id)
 const soles = (value) => `S/\u00a0${value.toLocaleString('en-US')}`
@@ -45,7 +45,7 @@ const leer = async (url, options) => {
 const preciosDeHoy = leer('precios.json', { cache: 'no-cache' })
   .then((precios) => (['gasolina', 'diesel'].every((fuel) => precios[fuel]?.reference > 1 && precios[fuel].reference < 100) ? precios : null))
   .catch(() => null)
-const motor = Promise.all([leer('datos.json?v=429e1634bd'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
+const motor = Promise.all([leer('datos.json?v=fade76885b'), preciosDeHoy]).then(([datos, precios]) => crearMotor({ ...datos, precios: precios ?? datos.precios }))
 const recorrido = () => Object.fromEntries(Object.keys(INICIAL).map((key) => [key, estado[key]]))
 function fallo(text) {
   $('error').textContent = text ?? ''
@@ -296,6 +296,7 @@ function pintarAuto(car, index, top, total, result) {
   if (cambio) fact(...cambio)
   fact('Llenar el tanque', car.tank ? tanque(car) : 'Sin dato: no encontramos cuánto entra en su tanque')
   fact('Al año', `Unos ${soles(car.year)}`)
+  if (car.premium) fact('Con gasolina premium', `Unos ${soles(car.premium)} al mes`)
   fact('Margen del estimado, al mes', `Entre ${soles(car.monthLow)} y ${soles(car.monthHigh)}`)
   fact('Rinde', `Unos ${car.kmPerGallon} km por galón de ${car.fuel === 'diesel' ? 'diésel' : 'gasolina'}`)
   fact('Peso', peso(car))
@@ -314,7 +315,7 @@ function pintarPrecios({ reference: ref, margin }) {
   $('margen').textContent = margin
   const date = new Date(`${ref.date}T12:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })
   const detalle = ({ reference, ...item }) => `S/ ${reference.toFixed(2)} por galón (la mayoría de grifos, entre ${range(item)})`
-  $('precios').textContent = `Usamos el precio promedio de los grifos ${ref.place === 'Perú' ? 'del Perú' : `de ${ref.place}`} al ${date}, que se actualiza cada día: gasolina regular a ${detalle(ref.gasolina)} y diésel a ${detalle(ref.diesel)}. Fuente: ${ref.source}.`
+  $('precios').textContent = `Usamos el precio promedio de los grifos ${ref.place === 'Perú' ? 'del Perú' : `de ${ref.place}`} al ${date}, que se actualiza cada día: gasolina regular a ${detalle(ref.gasolina)} ${ref.premium ? `, premium a ${detalle(ref.premium)}` : ''} y diésel a ${detalle(ref.diesel)}. Fuente: ${ref.source}.`
 }
 
 let ultimo

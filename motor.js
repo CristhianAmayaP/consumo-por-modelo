@@ -44,11 +44,12 @@ const clamp = (value, low, high, fallback) => {
 // Los estimados parten de pruebas con el aire apagado y 136 kg a bordo, unas dos personas (NBR 6601).
 const PERSONAS = 2
 const KILOS_PERSONA = 68
-// Cuánto baja el rendimiento con el aire encendido todo el tiempo. Emissions Analytics, más de 100 autos en la calle.
+// Cuánto sube el consumo con el aire encendido todo el tiempo: promedio de varias mediciones con 23 a 30 °C
+// (README, "Aire acondicionado"). Un híbrido gasta poco en ciudad, así que el mismo aire pesa más.
 const AIRE = {
-  gasolina: { ciudad: 0.051, carretera: 0.027 },
-  diesel: { ciudad: 0.064, carretera: 0.033 },
-  hibrido: { ciudad: 0.093, carretera: 0.028 },
+  gasolina: { ciudad: 0.13, carretera: 0.05 },
+  diesel: { ciudad: 0.13, carretera: 0.05 },
+  hibrido: { ciudad: 0.2, carretera: 0.05 },
 }
 // Cada 45 kg más suben el gasto cerca de 1 % en un auto de 1,600 kg, y más en uno liviano (fueleconomy.gov).
 const POR_PESO = 0.35
@@ -66,9 +67,9 @@ export function fuelCosts(cars, params, { precios, margen: margin }) {
   const carga = Math.round(clamp(params.carga, 0, 500, 0))
   const results = cars.map((car) => {
     const base = km * (cityShare / car.ciudad + (1 - cityShare) / car.carretera)
-    const menos = aire ? AIRE[car.hibrido ? 'hibrido' : car.combustible] : { ciudad: 0, carretera: 0 }
+    const mas = aire ? AIRE[car.hibrido ? 'hibrido' : car.combustible] : { ciudad: 0, carretera: 0 }
     const extra = 1 + (POR_PESO * ((personas - PERSONAS) * KILOS_PERSONA + carga)) / car.peso
-    const liters = km * extra * (cityShare / (car.ciudad * (1 - menos.ciudad)) + (1 - cityShare) / (car.carretera * (1 - menos.carretera)))
+    const liters = km * extra * ((cityShare / car.ciudad) * (1 + mas.ciudad) + ((1 - cityShare) / car.carretera) * (1 + mas.carretera))
     const gallons = car.tanque && car.tanque / LITERS_PER_GALLON
     const cost = (liters / LITERS_PER_GALLON) * prices[car.combustible]
     return {
@@ -82,6 +83,8 @@ export function fuelCosts(cars, params, { precios, margen: margin }) {
       // Lo que suman (o restan) al mes el aire, las personas y la carga.
       extra: Math.round(((liters - base) / LITERS_PER_GALLON) * prices[car.combustible]),
       month: round(cost, 10),
+      // Lo mismo con gasolina premium, para quien la usa.
+      premium: car.combustible === 'gasolina' && precios.premium ? round((cost * precios.premium.reference) / prices.gasolina, 10) : null,
       monthLow: round(cost * (1 - margin), 10),
       monthHigh: round(cost * (1 + margin), 10),
       year: round(cost * 12, 100),
@@ -111,7 +114,7 @@ function summarize(cars, margin) {
 
 /** Con qué se calculó, en una frase: siempre se muestra junto al resultado. */
 export function condiciones({ km, city, aire, personas, carga }) {
-  const ruta = city === 50 ? 'mitad ciudad y mitad carretera' : `${city} % en ciudad y ${100 - city} % en carretera`
+  const ruta = city === 50 ? 'recorrido mixto' : `${city} % en ciudad y ${100 - city} % en carretera`
   return `${km.toLocaleString('en-US')} km al mes, ${ruta}, ${aire ? 'con' : 'sin'} aire acondicionado, ${personas === 1 ? '1 persona' : `${personas} personas`} y ${carga ? `${carga} kg de carga` : 'sin carga'}`
 }
 

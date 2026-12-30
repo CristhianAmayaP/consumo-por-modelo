@@ -8,7 +8,7 @@
   <meta name="description" content="Busca un auto nuevo vendido en Perú y mira cuánto gastarías en combustible al mes y al año.">
   <link rel="icon" href="marca/icono.svg" type="image/svg+xml">
   <link rel="preload" href="marca/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="estilos.css?v=429e1634bd">
+  <link rel="stylesheet" href="estilos.css?v=fade76885b">
 </head>
 <body>
   <header id="barra">
@@ -39,7 +39,7 @@
         <p class="sub">Ejemplos entre rivales y entre motores del mismo modelo, con el mismo recorrido. Cambian cada vez que entras.</p>
         <ul id="comparaciones"></ul>
         <h2>Cuánto gastan los más vendidos</h2>
-        <p class="sub">Al mes, con 1,000 km mitad ciudad y mitad carretera, sin aire acondicionado y con 2 personas. El más vendido de cada segmento entre los modelos de esta página, según la AAP.</p>
+        <p class="sub">Al mes, con 1,000 km en recorrido mixto, sin aire acondicionado y con 2 personas. El más vendido de cada segmento entre los modelos de esta página, según la AAP.</p>
         <ul id="vendidos" class="tarjetas"></ul>
       </div>
     </section>
@@ -72,7 +72,7 @@
           <div class="campo">
             <span id="ruta">Por dónde manejas</span>
             <div class="opciones" data-campo="city" role="group" aria-labelledby="ruta">
-              <button type="button" value="80">Más ciudad</button><button type="button" value="50">Mitad y mitad</button><button type="button" value="20">Más carretera</button>
+              <button type="button" value="80">Más ciudad</button><button type="button" value="50">Mixto</button><button type="button" value="20">Más carretera</button>
             </div>
           </div>
           <div class="campo">
@@ -109,7 +109,7 @@
       <ol class="pasos">
         <li><h2>Busca el auto</h2><p>Escribe la marca o el modelo. Si no lo tienes claro, mira la lista de <a href="?pagina=marcas" data-pagina="marcas">marcas</a>.</p></li>
         <li><h2>Elige el motor y el combustible</h2><p>Un mismo modelo puede venir con motores distintos, por ejemplo 2.0 gasolina o 1.8 híbrido. No necesitas saber la versión.</p></li>
-        <li><h2>Ajústalo a tu recorrido</h2><p>Pon cuántos kilómetros haces al mes, si manejas más en ciudad o en carretera, si usas aire acondicionado, cuántas personas van y cuánta carga llevas. El combustible y su precio ya los ponemos nosotros.</p></li>
+        <li><h2>Ajústalo a tu recorrido</h2><p>Pon cuántos kilómetros haces al mes, si manejas más en ciudad, más en carretera o mixto, si usas aire acondicionado, cuántas personas van y cuánta carga llevas. El combustible y su precio ya los ponemos nosotros.</p></li>
         <li><h2>Compáralo</h2><p>Agrega hasta cuatro autos. Te sugerimos rivales del mismo segmento, y también puedes comparar dos motores del mismo modelo.</p></li>
         <li><h2>Guárdalo o compártelo</h2><p>Descarga el resultado en PDF, envíalo por WhatsApp o copia el enlace, que abre el mismo cálculo.</p></li>
       </ol>
@@ -128,7 +128,16 @@
       <h2>El tanque</h2>
       <p>La capacidad sale de las fichas de las marcas. Cuando la ficha no la trae, usamos la del mismo modelo en Autocosmos o en la web de la marca en otro país. <span id="tanques"></span></p>
       <h2>El aire acondicionado y la carga</h2>
-      <p>El efecto del aire sale de <a href="https://fleetworld.co.uk/impact-of-air-conditioning-on-fuel-economy-is-doubled-for-hybrid-vehicles/">pruebas en la calle de Emissions Analytics</a> con más de 100 autos. El de la carga, de <a href="https://www.fueleconomy.gov/feg/driveHabits.jsp">fueleconomy.gov</a>, la web oficial de Estados Unidos.</p>
+      <p>El efecto del aire es el promedio de varias mediciones:</p>
+      <ul>
+        <li><a href="https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/ausstattung/auto-klimaanlagen/">ADAC, Alemania</a>: 20 % más en ciudad y 6 % en carretera.</li>
+        <li><a href="https://repositorio.ufmg.br/items/e646f59b-5f97-43cb-a94c-af3068eab264">Universidad Federal de Minas Gerais, Brasil</a>: de 15 a 19 % más en ciudad.</li>
+        <li><a href="https://repositorio.uide.edu.ec/bitstream/37000/8442/1/UIDE-G-TMA-2025-153.pdf">Universidad Internacional del Ecuador</a>: de 9 a 15 % más en Guayaquil.</li>
+        <li><a href="https://www.empa.ch/web/s604/klimaanlage">Empa, Suiza</a>: cerca de 10 % más en ciudad en todo el año, y 18 % en un día de 27 grados.</li>
+        <li><a href="https://publications.jrc.ec.europa.eu/repository/handle/JRC104983">Centro de investigación de la Comisión Europea</a>: reúne estudios que van de 4 a 14 % en ciudad y de 1 a 10 % en carretera.</li>
+        <li><a href="https://fleetworld.co.uk/impact-of-air-conditioning-on-fuel-economy-is-doubled-for-hybrid-vehicles/">Emissions Analytics, Reino Unido</a>: cerca de 5 % en ciudad y 3 % en carretera, con más de 100 autos.</li>
+      </ul>
+      <p>El efecto de la carga sale de <a href="https://www.fueleconomy.gov/feg/driveHabits.jsp">fueleconomy.gov</a>, la web oficial de Estados Unidos.</p>
       <h2>El precio del combustible</h2>
       <p id="precios"></p>
       <h2>Los más vendidos y los rivales</h2>
@@ -146,13 +155,13 @@
       <h2>Primero, cuánto rinde</h2>
       <p>Miramos lo que más influye en el gasto: la potencia del motor, el peso del auto y si es a gasolina, diésel o híbrido. Con autos ya medidos por Inmetro ajustamos cuánto pesa cada cosa, en ciudad y en carretera.</p>
       <h2>Después, cuánto cuesta</h2>
-      <p>Dividimos tus kilómetros entre lo que rinde y multiplicamos por el precio del galón. Por ejemplo, si haces 1,000 km al mes en un auto que rinde 50 km por galón, usas 20 galones. A S/ 19 cada uno, son S/ 380 al mes.</p>
+      <p>Mixto es mitad ciudad y mitad carretera. Dividimos tus kilómetros entre lo que rinde y multiplicamos por el precio del galón. Por ejemplo, si haces 1,000 km al mes en un auto que rinde 50 km por galón, usas 20 galones. A S/ 19 cada uno, son S/ 380 al mes.</p>
       <h2>Con cuánto se llena el tanque</h2>
       <p>Multiplicamos la capacidad del tanque por el precio del galón. Es el costo de llenarlo desde vacío. También te decimos para cuántos kilómetros alcanza con tu recorrido.</p>
       <h2>Aire, personas y carga</h2>
       <p>El cálculo parte de un auto con el aire apagado y dos personas, como en las pruebas de laboratorio. Si cambias eso, el gasto se ajusta:</p>
       <ul>
-        <li><strong>Aire acondicionado encendido todo el tiempo:</strong> en ciudad sube cerca de 5 % en un auto a gasolina, 7 % en uno diésel y 10 % en un híbrido. En carretera, cerca de 3 %.</li>
+        <li><strong>Aire acondicionado encendido todo el tiempo:</strong> en ciudad el gasto sube cerca de 13 %, y 20 % en un híbrido, porque gasta menos y el aire pesa más. En carretera sube cerca de 5 %. Es un promedio con clima de 23 a 30 grados: con mucho calor o viajes cortos puede ser más, y si lo usas por ratos, menos.</li>
         <li><strong>Personas y carga:</strong> cada 45 kg más suben el gasto cerca de 1 %. En un auto liviano pesa más que en uno grande.</li>
       </ul>
       <h2>Por qué por motor y no por versión</h2>
@@ -179,6 +188,6 @@
     </div>
   </footer>
   <p id="hecho" role="status"></p>
-  <script type="module" src="app.js?v=429e1634bd"></script>
+  <script type="module" src="app.js?v=fade76885b"></script>
 </body>
 </html>

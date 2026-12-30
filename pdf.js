@@ -1,4 +1,4 @@
-import { condiciones, efecto, precioUsado } from './motor.js?v=429e1634bd'
+import { condiciones, efecto, precioUsado } from './motor.js?v=fade76885b'
 
 // Arma el PDF del resultado en el navegador; nada sale de la computadora de la persona.
 // jsPDF (licencia MIT) pesa unos 400 KB, así que se carga recién al pedir el PDF.
@@ -74,6 +74,7 @@ export async function crearPdf(result, link) {
     line = parrafo(`Al mes, entre ${soles(car.monthLow)} y ${soles(car.monthHigh)}`, x, line, 80)
     line = parrafo(`Rinde unos ${car.kmPerGallon} km por galón de ${car.fuel === 'diesel' ? 'diésel' : 'gasolina'}`, x, line, 80)
     if (car.tank) line = parrafo(`Tanque lleno: ${soles(car.tank.cost)}, para unos ${car.tank.km.toLocaleString('en-US')} km`, x, line, 80)
+    if (car.premium) line = parrafo(`Con gasolina premium: ${soles(car.premium)} al mes`, x, line, 80)
     const cambio = efecto(result, car)
     if (cambio) line = parrafo(`${cambio[1]} por estas condiciones`, x, line, 80)
     if (car.declared) line = parrafo(`La marca declara ${rango(car.declared.city)} km por galón en ciudad y ${rango(car.declared.highway)} en carretera`, x, line, 80, { color: SUAVE })

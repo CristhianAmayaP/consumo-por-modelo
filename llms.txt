@@ -6,7 +6,7 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 ## Sobre los datos
 
-- [Cómo consultar el consumo de un auto](https://cristhianamayap.github.io/consumo-por-modelo/como-funciona/): Busca un auto por marca o modelo, elige su motor, ajusta tu recorrido y compara hasta cuatro. Así se usa Consumo por modelo, paso a paso.
+- [Cómo consultar el consumo de un auto](https://cristhianamayap.github.io/consumo-por-modelo/como-funciona/): Busca un auto por marca o modelo, elige su motor, ajusta tu recorrido y compara varios. Así se usa Consumo por modelo, paso a paso.
 - [Fuentes de los datos de consumo](https://cristhianamayap.github.io/consumo-por-modelo/fuentes/): Mediciones de Inmetro, precios del galón de Osinergmin y fichas de las marcas: las fuentes públicas detrás de cada cifra de consumo y gasto.
 - [Cómo calculamos el consumo de combustible](https://cristhianamayap.github.io/consumo-por-modelo/como-calculamos-el-consumo/): Cómo se estima el rendimiento en km por galón, el gasto mensual y el tanque lleno de un auto nuevo, y qué margen de error tiene el resultado.
 - [Consumo de combustible por marca de auto en Perú](https://cristhianamayap.github.io/consumo-por-modelo/marcas/): Elige una marca y mira cuántos km por galón rinden sus modelos nuevos en Perú y cuánto gasta cada uno al mes en gasolina o diésel.

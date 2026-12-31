@@ -2,7 +2,7 @@
 
 > Calculadora gratuita de consumo y gasto en combustible de autos nuevos vendidos en Perú: 274 modelos de 42 marcas. Es un servicio de Automotor.pe (AUTOMOTOR PERU S.A.C.).
 
-Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 litros), para recorrido mixto, sin aire acondicionado y con 2 personas. No son datos declarados por las marcas. El precio promedio del galón en Perú, de Osinergmin, se actualiza cada día en https://cristhianamayap.github.io/consumo-por-modelo/precios.json. No calcula autos eléctricos, híbridos enchufables ni a gas.
+Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 litros), para recorrido mixto, sin aire acondicionado y con 2 personas. No son datos declarados por las marcas. El precio promedio del galón en Perú, de Osinergmin, se actualiza cada día en https://cristhianamayap.github.io/consumo-por-modelo/precios.json. No calcula autos eléctricos ni los que vienen a gas de fábrica; los híbridos enchufables se calculan sin contar lo que recorren con la batería cargada.
 
 ## Sobre los datos
 
@@ -15,32 +15,32 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 ### Audi
 
+- [Audi A3](https://cristhianamayap.github.io/consumo-por-modelo/audi/a3/): 1.4 gasolina, 45 km por galón
 - [Audi Q2](https://cristhianamayap.github.io/consumo-por-modelo/audi/q2/): 1.4 gasolina, 45 km por galón
-- [Audi A3](https://cristhianamayap.github.io/consumo-por-modelo/audi/a3/): 1.4 gasolina, 44 km por galón
 - [Audi Q3](https://cristhianamayap.github.io/consumo-por-modelo/audi/q3/): 1.4 gasolina, 43 km por galón
 - [Audi A5](https://cristhianamayap.github.io/consumo-por-modelo/audi/a5/): 2.0 gasolina, 42 km por galón
-- [Audi Q5](https://cristhianamayap.github.io/consumo-por-modelo/audi/q5/): 2.0 híbrido ligero, 204 HP, 38 km por galón; 2.0 híbrido ligero, 268 HP, 34 km por galón
-- [Audi RS3](https://cristhianamayap.github.io/consumo-por-modelo/audi/rs3/): 2.5 gasolina, 32 km por galón
+- [Audi Q5](https://cristhianamayap.github.io/consumo-por-modelo/audi/q5/): 2.0 híbrido ligero, 204 HP, 37 km por galón; 2.0 híbrido ligero, 268 HP, 34 km por galón
+- [Audi RS3](https://cristhianamayap.github.io/consumo-por-modelo/audi/rs3/): 2.5 gasolina, 31 km por galón
 - [Audi Q7](https://cristhianamayap.github.io/consumo-por-modelo/audi/q7/): 3.0 híbrido ligero, 31 km por galón
 - [Audi Q8](https://cristhianamayap.github.io/consumo-por-modelo/audi/q8/): 3.0 híbrido ligero, 31 km por galón
-- [Audi SQ5](https://cristhianamayap.github.io/consumo-por-modelo/audi/sq5/): 3.0 híbrido ligero, 31 km por galón
+- [Audi SQ5](https://cristhianamayap.github.io/consumo-por-modelo/audi/sq5/): 3.0 híbrido ligero, 30 km por galón
 
 ### BAIC
 
-- [BAIC U5 Plus](https://cristhianamayap.github.io/consumo-por-modelo/baic/u5-plus/): 1.5 gasolina, 49 km por galón
+- [BAIC BJ30](https://cristhianamayap.github.io/consumo-por-modelo/baic/bj30/): 1.5 híbrido, 330 HP, 52 km por galón; 1.5 híbrido, 404 HP, 51 km por galón; 1.5 gasolina, 40 km por galón
+- [BAIC U5 Plus](https://cristhianamayap.github.io/consumo-por-modelo/baic/u5-plus/): 1.5 gasolina, 50 km por galón
 - [BAIC X35](https://cristhianamayap.github.io/consumo-por-modelo/baic/x35/): 1.5 gasolina, 45 km por galón
-- [BAIC BJ30](https://cristhianamayap.github.io/consumo-por-modelo/baic/bj30/): 1.5 híbrido, 330 HP, 44 km por galón; 1.5 gasolina, 40 km por galón; 1.5 híbrido, 404 HP, 41 km por galón
 - [BAIC X55](https://cristhianamayap.github.io/consumo-por-modelo/baic/x55/): 1.5 gasolina, 41 km por galón
 - [BAIC X7](https://cristhianamayap.github.io/consumo-por-modelo/baic/x7/): 1.5 gasolina, 40 km por galón
-- [BAIC BJ40 Honor](https://cristhianamayap.github.io/consumo-por-modelo/baic/bj40-honor/): 2.0 gasolina, 36 km por galón
+- [BAIC BJ40 Honor](https://cristhianamayap.github.io/consumo-por-modelo/baic/bj40-honor/): 2.0 gasolina, 35 km por galón
 - [BAIC BJ40 Pro](https://cristhianamayap.github.io/consumo-por-modelo/baic/bj40-pro/): gasolina, 35 km por galón
 
 ### BMW
 
 - [BMW X1](https://cristhianamayap.github.io/consumo-por-modelo/bmw/x1/): 1.5 gasolina, 45 km por galón
-- [BMW Serie 1](https://cristhianamayap.github.io/consumo-por-modelo/bmw/serie-1/): 1.5 gasolina, 43 km por galón
+- [BMW Serie 1](https://cristhianamayap.github.io/consumo-por-modelo/bmw/serie-1/): 1.5 gasolina, 44 km por galón
 - [BMW Serie 2 Gran Coupé](https://cristhianamayap.github.io/consumo-por-modelo/bmw/serie-2-gran-coupe/): 1.5 gasolina, 43 km por galón
-- [BMW Serie 3](https://cristhianamayap.github.io/consumo-por-modelo/bmw/serie-3/): 2.0 gasolina, 41 km por galón; 3.0 híbrido ligero, 32 km por galón
+- [BMW Serie 3](https://cristhianamayap.github.io/consumo-por-modelo/bmw/serie-3/): 2.0 gasolina, 40 km por galón; 3.0 híbrido ligero, 31 km por galón
 - [BMW Serie 4](https://cristhianamayap.github.io/consumo-por-modelo/bmw/serie-4/): 2.0 gasolina, 184 HP, 40 km por galón; 2.0 gasolina, 245 HP, 37 km por galón
 - [BMW X4](https://cristhianamayap.github.io/consumo-por-modelo/bmw/x4/): 2.0 híbrido ligero, 39 km por galón
 - [BMW Serie 5](https://cristhianamayap.github.io/consumo-por-modelo/bmw/serie-5/): 2.0 híbrido ligero, 38 km por galón
@@ -52,13 +52,13 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 ### BYD
 
-- [BYD Yuan Up DM-i](https://cristhianamayap.github.io/consumo-por-modelo/byd/yuan-up-dm-i/): 1.5 híbrido enchufable, 51 km por galón
-- [BYD Qin L DM-i](https://cristhianamayap.github.io/consumo-por-modelo/byd/qin-l-dm-i/): 1.5 híbrido enchufable, 50 km por galón
-- [BYD Song Pro DM-i](https://cristhianamayap.github.io/consumo-por-modelo/byd/song-pro-dm-i/): 1.5 híbrido enchufable, 50 km por galón
-- [BYD Song Plus DM-i](https://cristhianamayap.github.io/consumo-por-modelo/byd/song-plus-dm-i/): 1.5 híbrido enchufable, 49 km por galón
-- [BYD Atto 8](https://cristhianamayap.github.io/consumo-por-modelo/byd/atto-8/): 1.5 híbrido enchufable, 279 HP, 43 km por galón; 1.5 híbrido enchufable, 488 HP, 35 km por galón
-- [BYD Ti7](https://cristhianamayap.github.io/consumo-por-modelo/byd/ti7/): 1.5 híbrido enchufable, 39 km por galón
-- [BYD Shark](https://cristhianamayap.github.io/consumo-por-modelo/byd/shark/): 1.5 híbrido enchufable, 36 km por galón
+- [BYD Yuan Up DM-i](https://cristhianamayap.github.io/consumo-por-modelo/byd/yuan-up-dm-i/): 1.5 híbrido enchufable, 55 km por galón
+- [BYD Qin L DM-i](https://cristhianamayap.github.io/consumo-por-modelo/byd/qin-l-dm-i/): 1.5 híbrido enchufable, 53 km por galón
+- [BYD Song Pro DM-i](https://cristhianamayap.github.io/consumo-por-modelo/byd/song-pro-dm-i/): 1.5 híbrido enchufable, 53 km por galón
+- [BYD Song Plus DM-i](https://cristhianamayap.github.io/consumo-por-modelo/byd/song-plus-dm-i/): 1.5 híbrido enchufable, 48 km por galón
+- [BYD Atto 8](https://cristhianamayap.github.io/consumo-por-modelo/byd/atto-8/): 1.5 híbrido enchufable, 279 HP, 42 km por galón; 1.5 híbrido enchufable, 488 HP, 38 km por galón
+- [BYD Ti7](https://cristhianamayap.github.io/consumo-por-modelo/byd/ti7/): 1.5 híbrido enchufable, 41 km por galón
+- [BYD Shark](https://cristhianamayap.github.io/consumo-por-modelo/byd/shark/): 1.5 híbrido enchufable, 37 km por galón
 
 ### Changan
 
@@ -73,7 +73,7 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 - [Chery Tiggo 2 Pro](https://cristhianamayap.github.io/consumo-por-modelo/chery/tiggo-2-pro/): 1.5 gasolina, 51 km por galón
 - [Chery Arrizo 5 Pro](https://cristhianamayap.github.io/consumo-por-modelo/chery/arrizo-5-pro/): 1.5 gasolina, 49 km por galón
-- [Chery Tiggo 4](https://cristhianamayap.github.io/consumo-por-modelo/chery/tiggo-4/): 1.5 gasolina, 48 km por galón
+- [Chery Tiggo 4](https://cristhianamayap.github.io/consumo-por-modelo/chery/tiggo-4/): 1.5 gasolina, 49 km por galón
 - [Chery M7](https://cristhianamayap.github.io/consumo-por-modelo/chery/m7/): 1.5 gasolina, 44 km por galón
 - [Chery Tiggo 7](https://cristhianamayap.github.io/consumo-por-modelo/chery/tiggo-7/): 1.5 gasolina, 44 km por galón
 - [Chery Himla](https://cristhianamayap.github.io/consumo-por-modelo/chery/himla/): 2.3 diésel, 42 km por galón
@@ -84,11 +84,11 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 - [Chevrolet Sail](https://cristhianamayap.github.io/consumo-por-modelo/chevrolet/sail/): 1.5 gasolina, 52 km por galón
 - [Chevrolet N400 Max](https://cristhianamayap.github.io/consumo-por-modelo/chevrolet/n400-max/): 1.5 gasolina, 51 km por galón
-- [Chevrolet N400 Move](https://cristhianamayap.github.io/consumo-por-modelo/chevrolet/n400-move/): 1.5 gasolina, 50 km por galón
+- [Chevrolet N400 Move](https://cristhianamayap.github.io/consumo-por-modelo/chevrolet/n400-move/): 1.5 gasolina, 51 km por galón
 - [Chevrolet Groove](https://cristhianamayap.github.io/consumo-por-modelo/chevrolet/groove/): 1.5 gasolina, 49 km por galón
 - [Chevrolet Tracker](https://cristhianamayap.github.io/consumo-por-modelo/chevrolet/tracker/): 1.2 gasolina, 47 km por galón
 - [Chevrolet Captiva XL](https://cristhianamayap.github.io/consumo-por-modelo/chevrolet/captiva-xl/): 1.5 gasolina, 43 km por galón
-- [Chevrolet Traverse](https://cristhianamayap.github.io/consumo-por-modelo/chevrolet/traverse/): 2.5 gasolina, 31 km por galón
+- [Chevrolet Traverse](https://cristhianamayap.github.io/consumo-por-modelo/chevrolet/traverse/): 2.5 gasolina, 30 km por galón
 - [Chevrolet Tahoe](https://cristhianamayap.github.io/consumo-por-modelo/chevrolet/tahoe/): 5.3 gasolina, 29 km por galón
 
 ### DFSK
@@ -99,8 +99,8 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 ### Dongfeng
 
-- [Dongfeng T5 HEV](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/t5-hev/): 1.5 híbrido, 52 km por galón
-- [Dongfeng Huge HEV](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/huge-hev/): híbrido, 48 km por galón
+- [Dongfeng T5 HEV](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/t5-hev/): 1.5 híbrido, 54 km por galón
+- [Dongfeng Huge HEV](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/huge-hev/): híbrido, 52 km por galón
 - [Dongfeng SX5 Pro](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/sx5-pro/): 1.6 gasolina, 47 km por galón
 - [Dongfeng SX5](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/sx5/): 1.6 gasolina, 47 km por galón
 - [Dongfeng SX6](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/sx6/): 1.6 gasolina, 46 km por galón
@@ -109,23 +109,23 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 - [Dongfeng Rich 6](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/rich-6/): 2.5 diésel, 43 km por galón
 - [Dongfeng Rich 7](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/rich-7/): 2.3 diésel, 41 km por galón
 - [Dongfeng T5L](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/t5l/): 1.5 gasolina, 168 HP, 41 km por galón; 1.5 gasolina, 188 HP, 40 km por galón
-- [Dongfeng T5 EVO Turbo](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/t5-evo-turbo/): 1.5 gasolina, 40 km por galón
+- [Dongfeng T5 EVO Turbo](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/t5-evo-turbo/): 1.5 gasolina, 39 km por galón
 - [Dongfeng M4 Yacht](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/m4-yacht/): 1.5 gasolina, 39 km por galón
-- [Dongfeng Paladin](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/paladin/): 2.0 gasolina, 37 km por galón
+- [Dongfeng Paladin](https://cristhianamayap.github.io/consumo-por-modelo/dongfeng/paladin/): 2.0 gasolina, 36 km por galón
 
 ### Fiat
 
-- [Fiat Pulse](https://cristhianamayap.github.io/consumo-por-modelo/fiat/pulse/): 1.3 gasolina, 52 km por galón; 1.0 gasolina, 49 km por galón
+- [Fiat Pulse](https://cristhianamayap.github.io/consumo-por-modelo/fiat/pulse/): 1.3 gasolina, 53 km por galón; 1.0 gasolina, 49 km por galón
 
 ### Ford
 
-- [Ford Territory](https://cristhianamayap.github.io/consumo-por-modelo/ford/territory/): 1.5 gasolina, 42 km por galón; 1.5 híbrido, 48 km por galón
+- [Ford Territory](https://cristhianamayap.github.io/consumo-por-modelo/ford/territory/): 1.5 gasolina, 42 km por galón; 1.5 híbrido, 52 km por galón
 - [Ford Ranger](https://cristhianamayap.github.io/consumo-por-modelo/ford/ranger/): 2.0 diésel, 168 HP, 41 km por galón; 2.0 diésel, 202 HP, 38 km por galón; 3.0 diésel, 36 km por galón
-- [Ford Maverick](https://cristhianamayap.github.io/consumo-por-modelo/ford/maverick/): 2.0 gasolina, 36 km por galón; 2.5 híbrido, 50 km por galón
+- [Ford Maverick](https://cristhianamayap.github.io/consumo-por-modelo/ford/maverick/): 2.0 gasolina, 36 km por galón; 2.5 híbrido, 49 km por galón
 - [Ford Bronco Sport](https://cristhianamayap.github.io/consumo-por-modelo/ford/bronco-sport/): 2.0 gasolina, 36 km por galón; 1.5 gasolina, 40 km por galón
 - [Ford Explorer](https://cristhianamayap.github.io/consumo-por-modelo/ford/explorer/): 2.3 gasolina, 33 km por galón; 3.0 gasolina, 29 km por galón
-- [Ford Bronco](https://cristhianamayap.github.io/consumo-por-modelo/ford/bronco/): 2.7 gasolina, 31 km por galón
-- [Ford F-150](https://cristhianamayap.github.io/consumo-por-modelo/ford/f-150/): 3.5 gasolina, 29 km por galón; 3.5 híbrido, 37 km por galón
+- [Ford Bronco](https://cristhianamayap.github.io/consumo-por-modelo/ford/bronco/): 2.7 gasolina, 30 km por galón
+- [Ford F-150](https://cristhianamayap.github.io/consumo-por-modelo/ford/f-150/): 3.5 gasolina, 29 km por galón; 3.5 híbrido, 40 km por galón
 - [Ford Ranger Raptor](https://cristhianamayap.github.io/consumo-por-modelo/ford/ranger-raptor/): 3.0 gasolina, 29 km por galón
 - [Ford Expedition](https://cristhianamayap.github.io/consumo-por-modelo/ford/expedition/): gasolina, 28 km por galón
 - [Ford Bronco Raptor](https://cristhianamayap.github.io/consumo-por-modelo/ford/bronco-raptor/): 3.0 gasolina, 28 km por galón
@@ -140,25 +140,25 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 - [Geely GX3 Pro](https://cristhianamayap.github.io/consumo-por-modelo/geely/gx3-pro/): 1.5 gasolina, 51 km por galón
 - [Geely Emgrand](https://cristhianamayap.github.io/consumo-por-modelo/geely/emgrand/): 1.5 gasolina, 48 km por galón
-- [Geely Coolray Lite](https://cristhianamayap.github.io/consumo-por-modelo/geely/coolray-lite/): 1.5 gasolina, 47 km por galón
+- [Geely Coolray Lite](https://cristhianamayap.github.io/consumo-por-modelo/geely/coolray-lite/): 1.5 gasolina, 48 km por galón
 - [Geely New Coolray](https://cristhianamayap.github.io/consumo-por-modelo/geely/new-coolray/): 1.5 gasolina, 42 km por galón
 - [Geely Cityray](https://cristhianamayap.github.io/consumo-por-modelo/geely/cityray/): 1.5 gasolina, 41 km por galón
-- [Geely Starray](https://cristhianamayap.github.io/consumo-por-modelo/geely/starray/): 2.0 gasolina, 38 km por galón
+- [Geely Starray](https://cristhianamayap.github.io/consumo-por-modelo/geely/starray/): 2.0 gasolina, 37 km por galón
 
 ### GWM
 
-- [GWM H6 HEV](https://cristhianamayap.github.io/consumo-por-modelo/gwm/h6-hev/): 1.5 híbrido, 47 km por galón
+- [GWM H6 HEV](https://cristhianamayap.github.io/consumo-por-modelo/gwm/h6-hev/): 1.5 híbrido, 52 km por galón
+- [GWM H7 Híbrido](https://cristhianamayap.github.io/consumo-por-modelo/gwm/h7-hibrido/): 1.5 híbrido, 47 km por galón
 - [GWM Wingle 5 Diesel](https://cristhianamayap.github.io/consumo-por-modelo/gwm/wingle-5-diesel/): 2.0 diésel, 45 km por galón
 - [GWM Wingle 5 Gasolina](https://cristhianamayap.github.io/consumo-por-modelo/gwm/wingle-5-gasolina/): 2.4 gasolina, 45 km por galón
 - [GWM Jolion](https://cristhianamayap.github.io/consumo-por-modelo/gwm/jolion/): 1.5 gasolina, 45 km por galón
 - [GWM Jolion Max](https://cristhianamayap.github.io/consumo-por-modelo/gwm/jolion-max/): 1.5 gasolina, 141 HP, 45 km por galón; 1.5 gasolina, 174 HP, 42 km por galón
 - [GWM Wingle 7](https://cristhianamayap.github.io/consumo-por-modelo/gwm/wingle-7/): 2.0 diésel, 45 km por galón
-- [GWM H7 Híbrido](https://cristhianamayap.github.io/consumo-por-modelo/gwm/h7-hibrido/): 1.5 híbrido, 43 km por galón
-- [GWM Poer](https://cristhianamayap.github.io/consumo-por-modelo/gwm/poer/): 2.0 diésel, 41 km por galón
+- [GWM Poer](https://cristhianamayap.github.io/consumo-por-modelo/gwm/poer/): 2.0 diésel, 42 km por galón
 - [GWM Poer 2.4](https://cristhianamayap.github.io/consumo-por-modelo/gwm/poer-2-4/): 2.4 diésel, 40 km por galón
-- [GWM H6](https://cristhianamayap.github.io/consumo-por-modelo/gwm/h6/): 2.0 gasolina, 38 km por galón
 - [GWM H6 GT](https://cristhianamayap.github.io/consumo-por-modelo/gwm/h6-gt/): 2.0 gasolina, 38 km por galón
 - [GWM H7](https://cristhianamayap.github.io/consumo-por-modelo/gwm/h7/): 2.0 gasolina, 37 km por galón
+- [GWM H6](https://cristhianamayap.github.io/consumo-por-modelo/gwm/h6/): 2.0 gasolina, 37 km por galón
 - [GWM Tank 300](https://cristhianamayap.github.io/consumo-por-modelo/gwm/tank-300/): 2.0 gasolina, 36 km por galón
 - [GWM H9](https://cristhianamayap.github.io/consumo-por-modelo/gwm/h9/): 2.0 gasolina, 35 km por galón
 - [GWM Tank 500](https://cristhianamayap.github.io/consumo-por-modelo/gwm/tank-500/): 3.0 gasolina, 30 km por galón
@@ -167,22 +167,22 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 - [Honda HR-V](https://cristhianamayap.github.io/consumo-por-modelo/honda/hr-v/): 1.5 gasolina, 48 km por galón
 - [Honda Civic](https://cristhianamayap.github.io/consumo-por-modelo/honda/civic/): 1.5 gasolina, 42 km por galón
-- [Honda CR-V](https://cristhianamayap.github.io/consumo-por-modelo/honda/cr-v/): 1.5 gasolina, 40 km por galón
+- [Honda CR-V](https://cristhianamayap.github.io/consumo-por-modelo/honda/cr-v/): 1.5 gasolina, 39 km por galón
 - [Honda Pilot](https://cristhianamayap.github.io/consumo-por-modelo/honda/pilot/): 3.5 gasolina, 33 km por galón
 
 ### Hyundai
 
-- [Hyundai Grand i10 Hatch](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/grand-i10-hatch/): 1.0 gasolina, 62 km por galón; 1.2 gasolina, 57 km por galón
+- [Hyundai Grand i10 Hatch](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/grand-i10-hatch/): 1.0 gasolina, 62 km por galón; 1.2 gasolina, 58 km por galón
+- [Hyundai Grand i10 Sedan](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/grand-i10-sedan/): 1.2 gasolina, 58 km por galón
 - [Hyundai i20 Hatch](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/i20-hatch/): 1.2 gasolina, 57 km por galón; 1.4 gasolina, 53 km por galón
-- [Hyundai Grand i10 Sedan](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/grand-i10-sedan/): 1.2 gasolina, 57 km por galón
 - [Hyundai The All-New Exter](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/the-all-new-exter/): 1.2 gasolina, 57 km por galón
 - [Hyundai Accent](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/accent/): 1.5 gasolina, 50 km por galón
-- [Hyundai Creta SU2 FL 1.5](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/creta-su2-fl-1-5/): 1.5 gasolina, 49 km por galón
+- [Hyundai Creta SU2 FL 1.5](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/creta-su2-fl-1-5/): 1.5 gasolina, 50 km por galón
 - [Hyundai Venue](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/venue/): 1.0 gasolina, 49 km por galón
-- [Hyundai Santa Fe Hybrid](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/santa-fe-hybrid/): 1.6 híbrido, 46 km por galón; 2.0 híbrido, 46 km por galón
-- [Hyundai Tucson NX4c FL](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/tucson-nx4c-fl/): 2.0 gasolina, 43 km por galón; 1.6 híbrido, 49 km por galón
+- [Hyundai Santa Fe Hybrid](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/santa-fe-hybrid/): 1.6 híbrido, 47 km por galón; 2.0 híbrido, 47 km por galón
+- [Hyundai Tucson NX4c FL](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/tucson-nx4c-fl/): 2.0 gasolina, 43 km por galón; 1.6 híbrido, 53 km por galón
 - [Hyundai Creta Grand](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/creta-grand/): 2.0 gasolina, 42 km por galón
-- [Hyundai Palisade Hybrid](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/palisade-hybrid/): 2.5 híbrido, 40 km por galón
+- [Hyundai Palisade Hybrid](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/palisade-hybrid/): 2.5 híbrido, 41 km por galón
 
 ### JAC
 
@@ -221,15 +221,15 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 ### KIA
 
-- [KIA New Picanto](https://cristhianamayap.github.io/consumo-por-modelo/kia/new-picanto/): 1.0 gasolina, 61 km por galón; 1.2 gasolina, 57 km por galón
-- [KIA Soluto](https://cristhianamayap.github.io/consumo-por-modelo/kia/soluto/): 1.4 gasolina, 54 km por galón
-- [KIA K3 Sedan](https://cristhianamayap.github.io/consumo-por-modelo/kia/k3-sedan/): 1.4 gasolina, 52 km por galón
+- [KIA New Picanto](https://cristhianamayap.github.io/consumo-por-modelo/kia/new-picanto/): 1.0 gasolina, 62 km por galón; 1.2 gasolina, 58 km por galón
+- [KIA Soluto](https://cristhianamayap.github.io/consumo-por-modelo/kia/soluto/): 1.4 gasolina, 55 km por galón
+- [KIA K3 Sedan](https://cristhianamayap.github.io/consumo-por-modelo/kia/k3-sedan/): 1.4 gasolina, 53 km por galón
 - [KIA K3 Cross](https://cristhianamayap.github.io/consumo-por-modelo/kia/k3-cross/): 1.4 gasolina, 52 km por galón
 - [KIA New Sonet](https://cristhianamayap.github.io/consumo-por-modelo/kia/new-sonet/): 1.5 gasolina, 50 km por galón
 - [KIA All-New Seltos](https://cristhianamayap.github.io/consumo-por-modelo/kia/all-new-seltos/): 1.5 gasolina, 48 km por galón
 - [KIA New Carens](https://cristhianamayap.github.io/consumo-por-modelo/kia/new-carens/): 1.5 gasolina, 48 km por galón
-- [KIA New Carnival](https://cristhianamayap.github.io/consumo-por-modelo/kia/new-carnival/): 1.6 híbrido, 44 km por galón
-- [KIA New Sportage NQ5c](https://cristhianamayap.github.io/consumo-por-modelo/kia/new-sportage-nq5c/): 2.0 gasolina, 42 km por galón; 2.0 híbrido, 51 km por galón; 1.5 gasolina, 39 km por galón
+- [KIA New Sportage NQ5c](https://cristhianamayap.github.io/consumo-por-modelo/kia/new-sportage-nq5c/): 2.0 gasolina, 42 km por galón; 2.0 híbrido, 52 km por galón; 1.5 gasolina, 39 km por galón
+- [KIA New Carnival](https://cristhianamayap.github.io/consumo-por-modelo/kia/new-carnival/): 1.6 híbrido, 41 km por galón
 - [KIA New Sorento](https://cristhianamayap.github.io/consumo-por-modelo/kia/new-sorento/): 2.5 gasolina, 39 km por galón; 1.6 híbrido, 46 km por galón
 - [KIA Tasman](https://cristhianamayap.github.io/consumo-por-modelo/kia/tasman/): 2.2 diésel, 37 km por galón
 
@@ -239,25 +239,25 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 ### Lexus
 
-- [Lexus LBX](https://cristhianamayap.github.io/consumo-por-modelo/lexus/lbx/): 1.5 híbrido, 60 km por galón
-- [Lexus UX](https://cristhianamayap.github.io/consumo-por-modelo/lexus/ux/): 2.0 híbrido, 52 km por galón
-- [Lexus ES](https://cristhianamayap.github.io/consumo-por-modelo/lexus/es/): 2.5 híbrido, 47 km por galón
-- [Lexus NX](https://cristhianamayap.github.io/consumo-por-modelo/lexus/nx/): 2.5 híbrido, 47 km por galón
-- [Lexus RX](https://cristhianamayap.github.io/consumo-por-modelo/lexus/rx/): 2.5 híbrido, 46 km por galón; 2.4 híbrido, 40 km por galón
-- [Lexus GX](https://cristhianamayap.github.io/consumo-por-modelo/lexus/gx/): 3.4 gasolina, 30 km por galón
+- [Lexus LBX](https://cristhianamayap.github.io/consumo-por-modelo/lexus/lbx/): 1.5 híbrido, 63 km por galón
+- [Lexus UX](https://cristhianamayap.github.io/consumo-por-modelo/lexus/ux/): 2.0 híbrido, 56 km por galón
+- [Lexus NX](https://cristhianamayap.github.io/consumo-por-modelo/lexus/nx/): 2.5 híbrido, 51 km por galón
+- [Lexus ES](https://cristhianamayap.github.io/consumo-por-modelo/lexus/es/): 2.5 híbrido, 50 km por galón
+- [Lexus RX](https://cristhianamayap.github.io/consumo-por-modelo/lexus/rx/): 2.5 híbrido, 46 km por galón; 2.4 híbrido, 44 km por galón
+- [Lexus GX](https://cristhianamayap.github.io/consumo-por-modelo/lexus/gx/): 3.4 gasolina, 29 km por galón
 - [Lexus LX](https://cristhianamayap.github.io/consumo-por-modelo/lexus/lx/): 3.4 gasolina, 28 km por galón
 
 ### Mazda
 
-- [Mazda CX-3](https://cristhianamayap.github.io/consumo-por-modelo/mazda/cx-3/): 2.0 gasolina, 45 km por galón
-- [Mazda MX-5](https://cristhianamayap.github.io/consumo-por-modelo/mazda/mx-5/): 2.0 gasolina, 44 km por galón
+- [Mazda CX-3](https://cristhianamayap.github.io/consumo-por-modelo/mazda/cx-3/): 2.0 gasolina, 46 km por galón
+- [Mazda MX-5](https://cristhianamayap.github.io/consumo-por-modelo/mazda/mx-5/): 2.0 gasolina, 45 km por galón
 - [Mazda Mazda 3 Sedan](https://cristhianamayap.github.io/consumo-por-modelo/mazda/mazda-3-sedan/): 2.0 gasolina, 44 km por galón
 - [Mazda Mazda 3 Sport](https://cristhianamayap.github.io/consumo-por-modelo/mazda/mazda-3-sport/): 2.0 gasolina, 44 km por galón; 2.5 gasolina, 41 km por galón
 - [Mazda CX-30](https://cristhianamayap.github.io/consumo-por-modelo/mazda/cx-30/): 2.0 gasolina, 44 km por galón
 - [Mazda CX-5](https://cristhianamayap.github.io/consumo-por-modelo/mazda/cx-5/): 2.0 gasolina, 43 km por galón; 2.5 gasolina, 187 HP, 40 km por galón; 2.5 gasolina, 228 HP, 37 km por galón
 - [Mazda BT-50](https://cristhianamayap.github.io/consumo-por-modelo/mazda/bt-50/): 3.0 diésel, 40 km por galón
-- [Mazda CX-60](https://cristhianamayap.github.io/consumo-por-modelo/mazda/cx-60/): 2.5 gasolina, 38 km por galón; 3.3 gasolina, 34 km por galón
-- [Mazda CX-90](https://cristhianamayap.github.io/consumo-por-modelo/mazda/cx-90/): 3.3 gasolina, 280 HP, 33 km por galón; 3.3 gasolina, 340 HP, 31 km por galón
+- [Mazda CX-60](https://cristhianamayap.github.io/consumo-por-modelo/mazda/cx-60/): 2.5 gasolina, 38 km por galón; 3.3 gasolina, 33 km por galón
+- [Mazda CX-90](https://cristhianamayap.github.io/consumo-por-modelo/mazda/cx-90/): 3.3 gasolina, 280 HP, 33 km por galón; 3.3 gasolina, 340 HP, 30 km por galón
 
 ### Mercedes-Benz
 
@@ -266,20 +266,20 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 - [Mercedes-Benz GLA](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/gla/): 1.3 gasolina, 42 km por galón
 - [Mercedes-Benz GLB](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/glb/): 1.3 gasolina, 42 km por galón
 - [Mercedes-Benz Clase C](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/clase-c/): 1.5 híbrido ligero, 39 km por galón
-- [Mercedes-Benz GLC](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/glc/): 2.0 híbrido ligero, 38 km por galón
-- [Mercedes-Benz GLC Coupé](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/glc-coupe/): 2.0 híbrido ligero, 204 HP, 37 km por galón; 2.0 híbrido ligero, 258 HP, 35 km por galón
+- [Mercedes-Benz GLC](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/glc/): 2.0 híbrido ligero, 37 km por galón
+- [Mercedes-Benz GLC Coupé](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/glc-coupe/): 2.0 híbrido ligero, 204 HP, 37 km por galón; 2.0 híbrido ligero, 258 HP, 34 km por galón
 - [Mercedes-Benz Clase E](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/clase-e/): 2.0 híbrido ligero, 35 km por galón
-- [Mercedes-Benz GLE Coupé](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/gle-coupe/): 3.0 híbrido ligero, 30 km por galón
-- [Mercedes-Benz GLE](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/gle/): 3.0 híbrido ligero, 381 HP, 30 km por galón; 3.0 híbrido ligero, 435 HP, 28 km por galón
+- [Mercedes-Benz GLE Coupé](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/gle-coupe/): 3.0 híbrido ligero, 29 km por galón
+- [Mercedes-Benz GLE](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/gle/): 3.0 híbrido ligero, 381 HP, 29 km por galón; 3.0 híbrido ligero, 435 HP, 28 km por galón
 - [Mercedes-Benz GLS](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/gls/): 3.0 híbrido ligero, 29 km por galón
 - [Mercedes-Benz Clase G](https://cristhianamayap.github.io/consumo-por-modelo/mercedes-benz/clase-g/): 4.0 híbrido ligero, 25 km por galón
 
 ### MG
 
-- [MG ZS HEV](https://cristhianamayap.github.io/consumo-por-modelo/mg/zs-hev/): 1.5 híbrido, 53 km por galón
+- [MG ZS HEV](https://cristhianamayap.github.io/consumo-por-modelo/mg/zs-hev/): 1.5 híbrido, 60 km por galón
 - [MG MG5](https://cristhianamayap.github.io/consumo-por-modelo/mg/mg5/): 1.5 gasolina, 50 km por galón
+- [MG ZS](https://cristhianamayap.github.io/consumo-por-modelo/mg/zs/): 1.5 gasolina, 50 km por galón
 - [MG ZX](https://cristhianamayap.github.io/consumo-por-modelo/mg/zx/): 1.5 gasolina, 49 km por galón
-- [MG ZS](https://cristhianamayap.github.io/consumo-por-modelo/mg/zs/): 1.5 gasolina, 49 km por galón
 - [MG RX9](https://cristhianamayap.github.io/consumo-por-modelo/mg/rx9/): 2.0 gasolina, 35 km por galón
 
 ### Mitsubishi
@@ -287,9 +287,9 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 - [Mitsubishi Xpander](https://cristhianamayap.github.io/consumo-por-modelo/mitsubishi/xpander/): 1.5 gasolina, 51 km por galón
 - [Mitsubishi Outlander Sport](https://cristhianamayap.github.io/consumo-por-modelo/mitsubishi/outlander-sport/): 1.5 gasolina, 51 km por galón
 - [Mitsubishi Xpander Cross](https://cristhianamayap.github.io/consumo-por-modelo/mitsubishi/xpander-cross/): 1.5 gasolina, 50 km por galón
-- [Mitsubishi L200](https://cristhianamayap.github.io/consumo-por-modelo/mitsubishi/l200/): 2.4 diésel, 148 HP, 44 km por galón; 2.4 diésel, 181 HP, 40 km por galón
+- [Mitsubishi L200](https://cristhianamayap.github.io/consumo-por-modelo/mitsubishi/l200/): 2.4 diésel, 148 HP, 44 km por galón; 2.4 diésel, 181 HP, 41 km por galón
 - [Mitsubishi Eclipse Cross](https://cristhianamayap.github.io/consumo-por-modelo/mitsubishi/eclipse-cross/): 2.0 gasolina, 44 km por galón
-- [Mitsubishi Destinator](https://cristhianamayap.github.io/consumo-por-modelo/mitsubishi/destinator/): 1.5 gasolina, 43 km por galón
+- [Mitsubishi Destinator](https://cristhianamayap.github.io/consumo-por-modelo/mitsubishi/destinator/): 1.5 gasolina, 42 km por galón
 - [Mitsubishi Outlander](https://cristhianamayap.github.io/consumo-por-modelo/mitsubishi/outlander/): 2.5 gasolina, 40 km por galón
 - [Mitsubishi Montero Sport](https://cristhianamayap.github.io/consumo-por-modelo/mitsubishi/montero-sport/): 2.4 diésel, 40 km por galón; 3.0 gasolina, 36 km por galón
 
@@ -299,12 +299,12 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 - [Nissan Versa](https://cristhianamayap.github.io/consumo-por-modelo/nissan/versa/): 1.6 gasolina, 49 km por galón
 - [Nissan Qashqai](https://cristhianamayap.github.io/consumo-por-modelo/nissan/qashqai/): gasolina, 44 km por galón
 - [Nissan Frontier](https://cristhianamayap.github.io/consumo-por-modelo/nissan/frontier/): 2.5 diésel, 188 HP, 40 km por galón; 2.5 diésel, 161 HP, 42 km por galón
-- [Nissan X-Trail](https://cristhianamayap.github.io/consumo-por-modelo/nissan/x-trail/): 2.5 gasolina, 40 km por galón; 1.5 híbrido, 49 km por galón
-- [Nissan Pathfinder](https://cristhianamayap.github.io/consumo-por-modelo/nissan/pathfinder/): 3.5 gasolina, 34 km por galón
+- [Nissan X-Trail](https://cristhianamayap.github.io/consumo-por-modelo/nissan/x-trail/): 2.5 gasolina, 40 km por galón; 1.5 híbrido, 48 km por galón
+- [Nissan Pathfinder](https://cristhianamayap.github.io/consumo-por-modelo/nissan/pathfinder/): 3.5 gasolina, 33 km por galón
 
 ### Omoda
 
-- [Omoda C5](https://cristhianamayap.github.io/consumo-por-modelo/omoda/c5/): 1.5 gasolina, 111 HP, 49 km por galón; 1.5 gasolina, 145 HP, 45 km por galón
+- [Omoda C5](https://cristhianamayap.github.io/consumo-por-modelo/omoda/c5/): 1.5 gasolina, 111 HP, 50 km por galón; 1.5 gasolina, 145 HP, 45 km por galón
 - [Omoda C7](https://cristhianamayap.github.io/consumo-por-modelo/omoda/c7/): 1.6 gasolina, 40 km por galón
 
 ### Peugeot
@@ -315,24 +315,24 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 ### Porsche
 
-- [Porsche 911 Carrera](https://cristhianamayap.github.io/consumo-por-modelo/porsche/911-carrera/): 3.0 gasolina, 389 HP, 32 km por galón; 3.0 gasolina, 473 HP, 30 km por galón; 3.6 gasolina, 30 km por galón
+- [Porsche 911 Carrera](https://cristhianamayap.github.io/consumo-por-modelo/porsche/911-carrera/): 3.0 gasolina, 389 HP, 32 km por galón; 3.0 gasolina, 473 HP, 30 km por galón; 3.6 híbrido ligero, 30 km por galón
 - [Porsche Cayenne](https://cristhianamayap.github.io/consumo-por-modelo/porsche/cayenne/): 3.0 gasolina, 31 km por galón; 4.0 gasolina, 28 km por galón
-- [Porsche Cayenne Coupé](https://cristhianamayap.github.io/consumo-por-modelo/porsche/cayenne-coupe/): 3.0 gasolina, 31 km por galón; 4.0 gasolina, 28 km por galón
-- [Porsche 911 Carrera Cabriolet](https://cristhianamayap.github.io/consumo-por-modelo/porsche/911-carrera-cabriolet/): 3.0 gasolina, 30 km por galón; 3.6 gasolina, 29 km por galón
-- [Porsche 911 Targa](https://cristhianamayap.github.io/consumo-por-modelo/porsche/911-targa/): 3.0 gasolina, 30 km por galón; 3.6 gasolina, 29 km por galón
+- [Porsche Cayenne Coupé](https://cristhianamayap.github.io/consumo-por-modelo/porsche/cayenne-coupe/): 3.0 gasolina, 31 km por galón; 4.0 gasolina, 27 km por galón
+- [Porsche 911 Carrera Cabriolet](https://cristhianamayap.github.io/consumo-por-modelo/porsche/911-carrera-cabriolet/): 3.0 gasolina, 29 km por galón; 3.6 híbrido ligero, 29 km por galón
+- [Porsche 911 Targa](https://cristhianamayap.github.io/consumo-por-modelo/porsche/911-targa/): 3.0 gasolina, 29 km por galón; 3.6 híbrido ligero, 29 km por galón
 - [Porsche Panamera](https://cristhianamayap.github.io/consumo-por-modelo/porsche/panamera/): 4.0 gasolina, 28 km por galón
 
 ### Renault
 
-- [Renault Kwid](https://cristhianamayap.github.io/consumo-por-modelo/renault/kwid/): 1.0 gasolina, 64 km por galón
+- [Renault Kwid](https://cristhianamayap.github.io/consumo-por-modelo/renault/kwid/): 1.0 gasolina, 65 km por galón
 - [Renault Kardian](https://cristhianamayap.github.io/consumo-por-modelo/renault/kardian/): 1.6 gasolina, 51 km por galón; 1.0 gasolina, 50 km por galón
 - [Renault Duster](https://cristhianamayap.github.io/consumo-por-modelo/renault/duster/): 1.6 gasolina, 49 km por galón; 1.3 gasolina, 44 km por galón
 - [Renault Arkana](https://cristhianamayap.github.io/consumo-por-modelo/renault/arkana/): 1.3 gasolina, 45 km por galón
-- [Renault Koleos](https://cristhianamayap.github.io/consumo-por-modelo/renault/koleos/): 2.0 gasolina, 38 km por galón; 1.5 híbrido, 47 km por galón
+- [Renault Koleos](https://cristhianamayap.github.io/consumo-por-modelo/renault/koleos/): 2.0 gasolina, 38 km por galón; 1.5 híbrido, 51 km por galón
 
 ### SEAT
 
-- [SEAT Ibiza](https://cristhianamayap.github.io/consumo-por-modelo/seat/ibiza/): 1.6 gasolina, 51 km por galón
+- [SEAT Ibiza](https://cristhianamayap.github.io/consumo-por-modelo/seat/ibiza/): 1.6 gasolina, 52 km por galón
 - [SEAT Arona](https://cristhianamayap.github.io/consumo-por-modelo/seat/arona/): 1.6 gasolina, 51 km por galón
 - [SEAT Ateca](https://cristhianamayap.github.io/consumo-por-modelo/seat/ateca/): 1.4 gasolina, 44 km por galón
 
@@ -349,26 +349,26 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 - [Soueast S06](https://cristhianamayap.github.io/consumo-por-modelo/soueast/s06/): 1.5 gasolina, 43 km por galón; 1.6 gasolina, 39 km por galón
 - [Soueast S07](https://cristhianamayap.github.io/consumo-por-modelo/soueast/s07/): 1.5 gasolina, 42 km por galón; 1.6 gasolina, 39 km por galón
-- [Soueast S09](https://cristhianamayap.github.io/consumo-por-modelo/soueast/s09/): 1.6 gasolina, 38 km por galón; 2.0 gasolina, 38 km por galón
+- [Soueast S09](https://cristhianamayap.github.io/consumo-por-modelo/soueast/s09/): 1.6 gasolina, 38 km por galón; 2.0 gasolina, 37 km por galón
 
 ### Subaru
 
 - [Subaru Crosstrek](https://cristhianamayap.github.io/consumo-por-modelo/subaru/crosstrek/): 2.0 gasolina, 43 km por galón
-- [Subaru Forester](https://cristhianamayap.github.io/consumo-por-modelo/subaru/forester/): 2.5 gasolina, 40 km por galón; 2.5 híbrido, 53 km por galón
+- [Subaru Forester](https://cristhianamayap.github.io/consumo-por-modelo/subaru/forester/): 2.5 gasolina, 40 km por galón; 2.5 híbrido, 51 km por galón
 - [Subaru Outback](https://cristhianamayap.github.io/consumo-por-modelo/subaru/outback/): 2.5 gasolina, 39 km por galón
 - [Subaru WRX](https://cristhianamayap.github.io/consumo-por-modelo/subaru/wrx/): 2.4 gasolina, 35 km por galón
 - [Subaru Evoltis](https://cristhianamayap.github.io/consumo-por-modelo/subaru/evoltis/): 2.4 gasolina, 34 km por galón
 
 ### Suzuki
 
-- [Suzuki Alto](https://cristhianamayap.github.io/consumo-por-modelo/suzuki/alto/): 1.0 gasolina, 65 km por galón
+- [Suzuki Alto](https://cristhianamayap.github.io/consumo-por-modelo/suzuki/alto/): 1.0 gasolina, 66 km por galón
 - [Suzuki S-Presso](https://cristhianamayap.github.io/consumo-por-modelo/suzuki/s-presso/): 1.0 gasolina, 65 km por galón
-- [Suzuki Swift Hybrid](https://cristhianamayap.github.io/consumo-por-modelo/suzuki/swift-hybrid/): 1.2 híbrido ligero, 58 km por galón
+- [Suzuki Swift Hybrid](https://cristhianamayap.github.io/consumo-por-modelo/suzuki/swift-hybrid/): 1.2 híbrido ligero, 59 km por galón
 - [Suzuki Dzire Smart Hybrid](https://cristhianamayap.github.io/consumo-por-modelo/suzuki/dzire-smart-hybrid/): 1.2 híbrido ligero, 58 km por galón
 - [Suzuki Baleno](https://cristhianamayap.github.io/consumo-por-modelo/suzuki/baleno/): 1.5 gasolina, 54 km por galón
-- [Suzuki APV](https://cristhianamayap.github.io/consumo-por-modelo/suzuki/apv/): 1.6 gasolina, 53 km por galón
+- [Suzuki APV](https://cristhianamayap.github.io/consumo-por-modelo/suzuki/apv/): 1.6 gasolina, 54 km por galón
 - [Suzuki Fronx](https://cristhianamayap.github.io/consumo-por-modelo/suzuki/fronx/): 1.5 híbrido ligero, 53 km por galón
-- [Suzuki Jimny 3P](https://cristhianamayap.github.io/consumo-por-modelo/suzuki/jimny-3p/): 1.5 gasolina, 52 km por galón
+- [Suzuki Jimny 3P](https://cristhianamayap.github.io/consumo-por-modelo/suzuki/jimny-3p/): 1.5 gasolina, 53 km por galón
 - [Suzuki Jimny 5P](https://cristhianamayap.github.io/consumo-por-modelo/suzuki/jimny-5p/): 1.5 gasolina, 52 km por galón
 
 ### SWM
@@ -380,30 +380,30 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 
 ### Toyota
 
-- [Toyota Agya](https://cristhianamayap.github.io/consumo-por-modelo/toyota/agya/): 1.0 gasolina, 63 km por galón; 1.2 gasolina, 58 km por galón
-- [Toyota Corolla](https://cristhianamayap.github.io/consumo-por-modelo/toyota/corolla/): 1.8 híbrido, 61 km por galón; 2.0 gasolina, 43 km por galón
-- [Toyota Corolla Cross](https://cristhianamayap.github.io/consumo-por-modelo/toyota/corolla-cross/): 1.8 híbrido, 61 km por galón; 2.0 gasolina, 42 km por galón
+- [Toyota Agya](https://cristhianamayap.github.io/consumo-por-modelo/toyota/agya/): 1.0 gasolina, 64 km por galón; 1.2 gasolina, 58 km por galón
+- [Toyota Corolla](https://cristhianamayap.github.io/consumo-por-modelo/toyota/corolla/): 1.8 híbrido, 59 km por galón; 2.0 gasolina, 43 km por galón
+- [Toyota Corolla Cross](https://cristhianamayap.github.io/consumo-por-modelo/toyota/corolla-cross/): 1.8 híbrido, 58 km por galón; 2.0 gasolina, 42 km por galón
 - [Toyota Raize](https://cristhianamayap.github.io/consumo-por-modelo/toyota/raize/): 1.2 gasolina, 56 km por galón
-- [Toyota Yaris Sedan](https://cristhianamayap.github.io/consumo-por-modelo/toyota/yaris-sedan/): 1.3 gasolina, 54 km por galón
-- [Toyota Avanza](https://cristhianamayap.github.io/consumo-por-modelo/toyota/avanza/): 1.5 gasolina, 51 km por galón
-- [Toyota Yaris Cross](https://cristhianamayap.github.io/consumo-por-modelo/toyota/yaris-cross/): 1.5 gasolina, 51 km por galón; 1.5 híbrido, 65 km por galón
-- [Toyota Rush](https://cristhianamayap.github.io/consumo-por-modelo/toyota/rush/): 1.5 gasolina, 50 km por galón
-- [Toyota RAV4](https://cristhianamayap.github.io/consumo-por-modelo/toyota/rav4/): 2.5 híbrido, 48 km por galón; 2.0 gasolina, 42 km por galón
+- [Toyota Yaris Sedan](https://cristhianamayap.github.io/consumo-por-modelo/toyota/yaris-sedan/): 1.3 gasolina, 55 km por galón
+- [Toyota Avanza](https://cristhianamayap.github.io/consumo-por-modelo/toyota/avanza/): 1.5 gasolina, 52 km por galón
+- [Toyota Yaris Cross](https://cristhianamayap.github.io/consumo-por-modelo/toyota/yaris-cross/): 1.5 gasolina, 52 km por galón; 1.5 híbrido, 65 km por galón
+- [Toyota RAV4](https://cristhianamayap.github.io/consumo-por-modelo/toyota/rav4/): 2.5 híbrido, 52 km por galón; 2.0 gasolina, 42 km por galón
+- [Toyota Rush](https://cristhianamayap.github.io/consumo-por-modelo/toyota/rush/): 1.5 gasolina, 51 km por galón
 - [Toyota Hilux](https://cristhianamayap.github.io/consumo-por-modelo/toyota/hilux/): 2.8 diésel, 39 km por galón; 2.4 diésel, 43 km por galón
 - [Toyota Hiace](https://cristhianamayap.github.io/consumo-por-modelo/toyota/hiace/): 2.8 diésel, 39 km por galón
 - [Toyota Fortuner](https://cristhianamayap.github.io/consumo-por-modelo/toyota/fortuner/): 2.8 diésel, 38 km por galón; 2.7 gasolina, 40 km por galón
-- [Toyota Land Cruiser Prado](https://cristhianamayap.github.io/consumo-por-modelo/toyota/land-cruiser-prado/): 2.4 gasolina, 33 km por galón
-- [Toyota 4Runner](https://cristhianamayap.github.io/consumo-por-modelo/toyota/4runner/): 2.4 gasolina, 33 km por galón
+- [Toyota Land Cruiser Prado](https://cristhianamayap.github.io/consumo-por-modelo/toyota/land-cruiser-prado/): 2.4 gasolina, 32 km por galón
+- [Toyota 4Runner](https://cristhianamayap.github.io/consumo-por-modelo/toyota/4runner/): 2.4 gasolina, 32 km por galón
 
 ### Volkswagen
 
 - [Volkswagen Tera](https://cristhianamayap.github.io/consumo-por-modelo/volkswagen/tera/): 1.0 gasolina, 53 km por galón; 1.6 gasolina, 51 km por galón
+- [Volkswagen Saveiro](https://cristhianamayap.github.io/consumo-por-modelo/volkswagen/saveiro/): 1.6 gasolina, 52 km por galón
 - [Volkswagen Polo](https://cristhianamayap.github.io/consumo-por-modelo/volkswagen/polo/): 1.0 gasolina, 52 km por galón; 1.6 gasolina, 52 km por galón
 - [Volkswagen Virtus](https://cristhianamayap.github.io/consumo-por-modelo/volkswagen/virtus/): 1.0 gasolina, 52 km por galón; 1.6 gasolina, 50 km por galón
-- [Volkswagen Saveiro](https://cristhianamayap.github.io/consumo-por-modelo/volkswagen/saveiro/): 1.6 gasolina, 51 km por galón
+- [Volkswagen Nivus](https://cristhianamayap.github.io/consumo-por-modelo/volkswagen/nivus/): 1.0 gasolina, 114 HP, 50 km por galón; 1.0 gasolina, 100 HP, 53 km por galón
 - [Volkswagen T-Cross](https://cristhianamayap.github.io/consumo-por-modelo/volkswagen/t-cross/): 1.0 gasolina, 114 HP, 49 km por galón; 1.0 gasolina, 100 HP, 52 km por galón
-- [Volkswagen Nivus](https://cristhianamayap.github.io/consumo-por-modelo/volkswagen/nivus/): 1.0 gasolina, 114 HP, 49 km por galón; 1.0 gasolina, 100 HP, 52 km por galón
-- [Volkswagen Jetta](https://cristhianamayap.github.io/consumo-por-modelo/volkswagen/jetta/): 1.4 gasolina, 44 km por galón
+- [Volkswagen Jetta](https://cristhianamayap.github.io/consumo-por-modelo/volkswagen/jetta/): 1.4 gasolina, 45 km por galón
 - [Volkswagen Tiguan](https://cristhianamayap.github.io/consumo-por-modelo/volkswagen/tiguan/): 1.4 gasolina, 44 km por galón
 - [Volkswagen Taos](https://cristhianamayap.github.io/consumo-por-modelo/volkswagen/taos/): 1.4 gasolina, 44 km por galón
 - [Volkswagen Amarok V6](https://cristhianamayap.github.io/consumo-por-modelo/volkswagen/amarok-v6/): 3.0 diésel, 35 km por galón

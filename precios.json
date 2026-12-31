@@ -1,7 +1,7 @@
 {
  "gasolina": {
   "label": "Gasohol regular",
-  "min": 17.32,
+  "min": 17.3,
   "max": 22,
   "reference": 19.29,
   "grifos": 4792
@@ -10,21 +10,21 @@
   "label": "Gasohol premium",
   "min": 18.49,
   "max": 23.99,
-  "reference": 20.85,
-  "grifos": 4150
+  "reference": 20.84,
+  "grifos": 4151
  },
  "diesel": {
   "label": "Diésel B5 S-50 UV",
-  "min": 18.5,
+  "min": 18.49,
   "max": 25.99,
-  "reference": 21.65,
-  "grifos": 5169
+  "reference": 21.61,
+  "grifos": 5170
  },
  "glp": {
   "label": "GLP",
   "min": 7.99,
-  "max": 10.75,
-  "reference": 9.01,
+  "max": 10.9,
+  "reference": 9.03,
   "grifos": 1786
  },
  "gnv": {
@@ -35,7 +35,7 @@
   "grifos": 343
  },
  "place": "Perú",
- "date": "2026-12-30",
+ "date": "2026-12-31",
  "source": "Osinergmin, los precios que muestra Facilito",
  "url": "https://www.osinergmin.gob.pe/empresas/hidrocarburos/scop/documentos-scop"
 }

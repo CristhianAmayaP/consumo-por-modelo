@@ -17,15 +17,15 @@
   "label": "Diésel B5 S-50 UV",
   "min": 18.49,
   "max": 25.99,
-  "reference": 21.61,
+  "reference": 21.6,
   "grifos": 5170
  },
  "glp": {
   "label": "GLP",
   "min": 7.99,
-  "max": 10.9,
+  "max": 10.95,
   "reference": 9.03,
-  "grifos": 1786
+  "grifos": 1787
  },
  "gnv": {
   "label": "GNV",

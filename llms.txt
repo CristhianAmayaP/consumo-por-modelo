@@ -176,7 +176,7 @@ Los rendimientos son estimados con un margen de ±14 %, en km por galón (3.785 
 - [Hyundai i20 Hatch](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/i20-hatch/): 1.2 gasolina, 54 km por galón en ciudad y 57 en mixto; 1.4 gasolina, 50 km por galón en ciudad y 53 en mixto
 - [Hyundai Grand i10 Sedan](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/grand-i10-sedan/): 1.2 gasolina, 54 km por galón en ciudad y 58 en mixto
 - [Hyundai The All-New Exter](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/the-all-new-exter/): 1.2 gasolina, 54 km por galón en ciudad y 57 en mixto
-- [Hyundai Santa Fe Hybrid](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/santa-fe-hybrid/): 1.6 híbrido, 50 km por galón en ciudad y 47 en mixto; 2.0 híbrido, 50 km por galón en ciudad y 47 en mixto
+- [Hyundai Santa Fe](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/santa-fe/): 1.6 híbrido, 50 km por galón en ciudad y 47 en mixto; 2.0 gasolina, 31 km por galón en ciudad y 35 en mixto
 - [Hyundai Accent](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/accent/): 1.5 gasolina, 47 km por galón en ciudad y 50 en mixto
 - [Hyundai Creta SU2 FL 1.5](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/creta-su2-fl-1-5/): 1.5 gasolina, 46 km por galón en ciudad y 50 en mixto
 - [Hyundai Venue](https://cristhianamayap.github.io/consumo-por-modelo/hyundai/venue/): 1.0 gasolina, 46 km por galón en ciudad y 49 en mixto

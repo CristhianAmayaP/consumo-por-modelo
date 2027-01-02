@@ -139,7 +139,7 @@
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/hyundai/i20-hatch/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/hyundai/grand-i10-sedan/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/hyundai/the-all-new-exter/</loc></url>
-<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/hyundai/santa-fe-hybrid/</loc></url>
+<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/hyundai/santa-fe/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/hyundai/accent/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/hyundai/creta-su2-fl-1-5/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/hyundai/venue/</loc></url>
@@ -348,7 +348,7 @@
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/audi-sq5-vs-mercedes-benz-glc/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/baic-bj30-vs-byd-song-plus-dm-i/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/baic-bj30-vs-dongfeng-huge-hev/</loc></url>
-<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/baic-bj30-vs-hyundai-santa-fe-hybrid/</loc></url>
+<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/baic-bj30-vs-hyundai-santa-fe/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/baic-bj30-vs-lexus-nx/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/baic-bj40-honor-vs-geely-starray/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/baic-bj40-honor-vs-gwm-tank-300/</loc></url>
@@ -497,7 +497,7 @@
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/dfsk-glory-600-vs-soueast-s07/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/dongfeng-huge-hev-vs-byd-song-plus-dm-i/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/dongfeng-huge-hev-vs-geely-starray/</loc></url>
-<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/dongfeng-huge-hev-vs-hyundai-santa-fe-hybrid/</loc></url>
+<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/dongfeng-huge-hev-vs-hyundai-santa-fe/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/dongfeng-m4-yacht-vs-changan-x7-plus/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/dongfeng-m4-yacht-vs-jac-js8-pro/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/dongfeng-m4-yacht-vs-jetour-x70fl/</loc></url>
@@ -661,9 +661,9 @@
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/hyundai-palisade-hybrid-vs-ford-explorer/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/hyundai-palisade-hybrid-vs-honda-pilot/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/hyundai-palisade-hybrid-vs-mazda-cx-90/</loc></url>
-<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/hyundai-santa-fe-hybrid-vs-byd-song-plus-dm-i/</loc></url>
-<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/hyundai-santa-fe-hybrid-vs-chery-tiggo-9/</loc></url>
-<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/hyundai-santa-fe-hybrid-vs-jac-js8-pro/</loc></url>
+<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/hyundai-santa-fe-vs-byd-song-plus-dm-i/</loc></url>
+<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/hyundai-santa-fe-vs-chery-tiggo-9/</loc></url>
+<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/hyundai-santa-fe-vs-jac-js8-pro/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/hyundai-the-all-new-exter-vs-geely-gx3-pro/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/hyundai-the-all-new-exter-vs-toyota-raize/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/hyundai-tucson-nx4c-fl-vs-kia-new-sportage-nq5c/</loc></url>
@@ -825,6 +825,7 @@
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/mercedes-benz-gls-vs-chevrolet-traverse/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/mercedes-benz-gls-vs-ford-explorer/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/mg-mg5-vs-mazda-mazda-3-sedan/</loc></url>
+<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/mg-rx9-vs-hyundai-santa-fe/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/mg-rx9-vs-jetour-t1/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/mg-rx9-vs-soueast-s09/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/mg-rx9-vs-toyota-4runner/</loc></url>
@@ -935,6 +936,7 @@
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/soueast-s06-vs-toyota-rav4/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/soueast-s07-vs-chery-m7/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/soueast-s09-vs-changan-x7-plus/</loc></url>
+<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/soueast-s09-vs-hyundai-santa-fe/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/soueast-s09-vs-jac-js8-pro/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/soueast-s09-vs-jetour-x70fl/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/subaru-crosstrek-vs-geely-cityray/</loc></url>
@@ -985,6 +987,7 @@
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-4runner-vs-baic-bj40-pro/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-4runner-vs-chery-tiggo-9/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-4runner-vs-gwm-h9/</loc></url>
+<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-4runner-vs-hyundai-santa-fe/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-agya-vs-kia-new-picanto/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-agya-vs-renault-kwid/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-avanza-vs-kia-new-carens/</loc></url>
@@ -996,7 +999,7 @@
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-corolla-vs-chery-arrizo-5-pro/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-corolla-vs-geely-emgrand/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-corolla-vs-volkswagen-jetta/</loc></url>
-<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-fortuner-vs-hyundai-santa-fe-hybrid/</loc></url>
+<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-fortuner-vs-hyundai-santa-fe/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-fortuner-vs-jetour-x70fl/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-fortuner-vs-mitsubishi-montero-sport/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-hiace-vs-mercedes-benz-sprinter/</loc></url>
@@ -1006,6 +1009,7 @@
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-land-cruiser-prado-vs-chery-tiggo-9/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-land-cruiser-prado-vs-ford-bronco/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-land-cruiser-prado-vs-gwm-h9/</loc></url>
+<url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-land-cruiser-prado-vs-hyundai-santa-fe/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-land-cruiser-prado-vs-jetour-traveller-t2/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-land-cruiser-prado-vs-mg-rx9/</loc></url>
 <url><loc>https://cristhianamayap.github.io/consumo-por-modelo/comparar/toyota-raize-vs-geely-gx3-pro/</loc></url>

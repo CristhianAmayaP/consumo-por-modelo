@@ -1,4 +1,4 @@
-# Consumo por modelo
+# Cuantogasta
 
 Busca un auto nuevo vendido en Perú y mira cuánto gastarías en combustible al mes y al año.
 

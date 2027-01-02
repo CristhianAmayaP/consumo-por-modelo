@@ -1,6 +1,6 @@
 {
-  "name": "Consumo por modelo",
-  "short_name": "Consumo",
+  "name": "Cuantogasta",
+  "short_name": "Cuantogasta",
   "description": "Cuánto gastarías en combustible con cada auto nuevo en Perú.",
   "lang": "es-PE",
   "start_url": "./",
